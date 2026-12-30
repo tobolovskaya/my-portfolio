@@ -76,9 +76,8 @@ code { font-family: var(--code); font-size: 0.9em; }
   width: min(100% - 2 * var(--pad), var(--max)); margin-inline: auto;
   padding: 1rem 0;
 }
-.mark { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--text); }
-.mark img { display: block; height: 40px; width: auto; }
-.mark__name { font-weight: 650; font-size: 1.1rem; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.15; }
+.mark { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
+.mark img { display: block; height: 52px; width: auto; }
 .top nav { display: flex; gap: clamp(1rem, 2.5vw, 2rem); margin-left: auto; }
 .top nav a { text-decoration: none; color: var(--muted); font-weight: 500; padding: 0.4rem 0; transition: color 0.2s; }
 .top nav a:hover { color: var(--text); }
@@ -171,21 +170,25 @@ code { font-family: var(--code); font-size: 0.9em; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1.5rem;
 }
-.gh.activity { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; }
-.gh__side { padding-right: 2rem; border-right: 1px solid var(--border); }
+.gh__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.gh__title { display: flex; align-items: center; gap: 0.75rem; font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em; }
+.gh__title strong { font-weight: 700; }
+.gh-mark { width: 28px; height: 28px; fill: var(--text); flex: none; }
+.gh__cal { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.cal__label { font: 500 8px var(--font); fill: var(--muted); }
 .panel-head { display: flex; align-items: center; gap: 0.75rem; }
 .panel-head h2 { font-size: 1.15rem; }
-.gh-mark { width: 28px; height: 28px; fill: var(--text); flex: none; }
 
 .activity__total { display: flex; flex-direction: column; margin: 0.9rem 0 0.5rem; color: var(--muted); font-size: 0.85rem; }
 .activity__total strong { color: var(--text); font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .hero__log-more { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 32px; font-weight: 600; color: var(--accent); }
-.activity__grid { display: block; width: 100%; height: auto; }
+.activity__grid { display: block; width: 100%; min-width: 640px; height: auto; }
 .activity .lv0 { fill: var(--raised); background: var(--raised); }
-.activity .lv1 { fill: color-mix(in srgb, var(--ok) 35%, var(--raised)); background: color-mix(in srgb, var(--ok) 35%, var(--raised)); }
-.activity .lv2 { fill: color-mix(in srgb, var(--ok) 58%, var(--raised)); background: color-mix(in srgb, var(--ok) 58%, var(--raised)); }
-.activity .lv3 { fill: color-mix(in srgb, var(--ok) 80%, var(--raised)); background: color-mix(in srgb, var(--ok) 80%, var(--raised)); }
-.activity .lv4 { fill: var(--ok); background: var(--ok); }
+/* the same four greens GitHub uses in dark mode */
+.activity .lv1 { fill: #0e4429; background: #0e4429; }
+.activity .lv2 { fill: #006d32; background: #006d32; }
+.activity .lv3 { fill: #26a641; background: #26a641; }
+.activity .lv4 { fill: #39d353; background: #39d353; }
 .activity[aria-busy="true"] .activity__grid { opacity: 0.6; }
 .activity__foot { display: flex; justify-content: flex-end; margin-top: 0.6rem; }
 .activity__legend { display: inline-flex; align-items: center; gap: 3px; font-size: 0.75rem; color: var(--muted); }
@@ -408,7 +411,6 @@ code { font-family: var(--code); font-size: 0.9em; }
   background: radial-gradient(60% 120% at 100% 0%, var(--glow) 0%, transparent 70%), var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius);
 }
-.contact__avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); margin-bottom: 1.5rem; }
 .contact h2 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -0.04em; font-weight: 700; }
 .contact p { margin-top: 1rem; max-width: 32rem; font-size: 1.1rem; color: var(--muted); }
 .contact .hero__cta { margin-top: 1.75rem; }
@@ -441,8 +443,6 @@ code { font-family: var(--code); font-size: 0.9em; }
   .top nav { gap: 1rem; }
   .hero__panel { grid-template-columns: 1fr; }
   .hero__visual { justify-self: center; max-width: 420px; }
-  .gh.activity { grid-template-columns: 1fr; }
-  .gh__side { padding-right: 0; border-right: 0; }
   .night__head { grid-template-columns: 1fr; }
   .viewer { grid-template-columns: 1fr; }
   .viewer__tabs { flex-direction: row; overflow-x: auto; overflow-y: visible; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
@@ -469,9 +469,6 @@ code { font-family: var(--code); font-size: 0.9em; }
 }
 @media (max-width: 520px) {
   .top { gap: 0.75rem; }
-  .mark { gap: 0.5rem; }
-  .mark img { height: 30px; }
-  .mark__name { font-size: 0.92rem; }
-  .mark__name span { display: block; }
+  .mark img { height: 40px; }
   .lang button { min-width: 40px; min-height: 34px; padding: 0 0.45rem; }
 }

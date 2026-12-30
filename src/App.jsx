@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import hero3d from "./assets/redesign/hero-3d.webp";
-import avatar from "./assets/redesign/avatar-profile.webp";
 import icOps from "./assets/redesign/it-security-3d.webp";
 import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
@@ -101,6 +100,11 @@ const CELL = 11;
 function Activity({ lang, t, latest }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
+  const calRef = useRef(null);
+  // On narrow screens the calendar scrolls sideways; start at the newest weeks, as GitHub does
+  useEffect(() => {
+    if (data && calRef.current) calRef.current.scrollLeft = calRef.current.scrollWidth;
+  }, [data]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -129,41 +133,64 @@ function Activity({ lang, t, latest }) {
   }
 
   const weeks = data?.weeks ?? Array.from({ length: 53 }, () => Array.from({ length: 7 }, () => ["", 0, 0]));
-  const fmt = new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" });
-  const width = weeks.length * CELL - 2;
+  const loc = LOCALES[lang];
+  const fmt = new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", year: "numeric" });
+  const monthFmt = new Intl.DateTimeFormat(loc, { month: "short" });
+  const dayFmt = new Intl.DateTimeFormat(loc, { weekday: "short" });
+  // Month label above the first week that starts in a new month (as on GitHub)
+  const months = [];
+  weeks.forEach((w, x) => {
+    const first = w.find(([d]) => d)?.[0];
+    if (!first) return;
+    const m = new Date(first).getMonth();
+    if (!months.length || months[months.length - 1].m !== m) months.push({ x, m, label: monthFmt.format(new Date(first)) });
+  });
+  if (months.length > 1 && months[1].x - months[0].x < 3) months.shift();
+  // Rows: Sunday first; label Mon, Wed, Fri (1 Jan 2024 was a Monday)
+  const dayLabels = [1, 3, 5].map((y) => ({ y, label: dayFmt.format(new Date(2024, 0, y)) }));
+  const LEFT = 30;
+  const TOP = 16;
+  const width = LEFT + weeks.length * CELL - 2;
+  const height = TOP + 7 * CELL - 2;
+  const total = data ? data.total.toLocaleString(loc) : "–";
 
   return (
     <aside className="panel gh activity" aria-labelledby="activity-title" aria-busy={!data}>
-      <div className="gh__side">
-        <PanelHead id="activity-title" title={t.activity} />
-        <p className="activity__total">
-          <span>{t.activityTotal}</span>
-          <strong>{data ? data.total.toLocaleString(LOCALES[lang]) : "–"}</strong>
-        </p>
+      <div className="gh__top">
+        <h2 id="activity-title" className="gh__title">
+          <GitHubMark />
+          <span><strong>{total}</strong> {t.activityHeading}</span>
+        </h2>
         <Ext href={links.github} className="hero__log-more" t={t}>{t.activityProfile}</Ext>
       </div>
-      <div className="gh__main">
-      <svg
-        className="activity__grid"
-        viewBox={`0 0 ${width} ${7 * CELL - 2}`}
-        role="img"
-        aria-label={data ? `${t.activityTotal}: ${data.total}` : t.activity}
-      >
-        {weeks.map((w, x) =>
-          w.map(([date, count, level], y) => (
-            <rect key={`${x}-${y}`} x={x * CELL} y={y * CELL} width={CELL - 2} height={CELL - 2} rx="2" className={`lv${level}`}>
-              {date && <title>{t.activityDay(count, fmt.format(new Date(date)))}</title>}
-            </rect>
-          ))
-        )}
-      </svg>
+      <div className="gh__cal" ref={calRef}>
+        <svg
+          className="activity__grid"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={data ? `${total} ${t.activityHeading}` : t.activity}
+        >
+          {months.map((mo) => (
+            <text key={mo.x} x={LEFT + mo.x * CELL} y={10} className="cal__label">{mo.label}</text>
+          ))}
+          {dayLabels.map((d) => (
+            <text key={d.y} x={0} y={TOP + d.y * CELL + 8} className="cal__label">{d.label}</text>
+          ))}
+          {weeks.map((w, x) =>
+            w.map(([date, count, level], y) => (
+              <rect key={`${x}-${y}`} x={LEFT + x * CELL} y={TOP + y * CELL} width={CELL - 2} height={CELL - 2} rx="2" className={`lv${level}`}>
+                {date && <title>{t.activityDay(count, fmt.format(new Date(date)))}</title>}
+              </rect>
+            ))
+          )}
+        </svg>
+      </div>
       <div className="activity__foot">
         <span className="activity__legend" aria-hidden="true">
           {t.activityLess}
           {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`lv${l}`} />)}
           {t.activityMore}
         </span>
-      </div>
       </div>
     </aside>
   );
@@ -428,7 +455,7 @@ export default function App() {
       <a className="skip" href="#main">{t.skip}</a>
 
       <header className="top">
-        <a href="#top" className="mark"><img src={logo} alt="" width="80" height="40" /><span className="mark__name"><span>Yevheniia</span> <span>Tobolovska</span></span></a>
+        <a href="#top" className="mark" aria-label="Yevheniia Tobolovska"><img src={logo} alt="" width="120" height="60" /></a>
         <nav aria-label="Sections">
           <a href="#work">{t.nav.work}</a>
           <a href="#labs">{t.nav.labs}</a>
@@ -530,7 +557,6 @@ export default function App() {
 
         <section className="heather" id="contact" aria-labelledby="contact-title">
           <div className="wrap contact">
-            <img className="contact__avatar" src={avatar} alt="" width="96" height="96" loading="lazy" decoding="async" />
             <h2 id="contact-title">{t.contactTitle}</h2>
             <p>{t.contactText}</p>
             <div className="hero__cta">
