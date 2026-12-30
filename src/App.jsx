@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import contours from "./assets/contours.svg?raw";
-import portrait from "./assets/portrait.webp";
+import hero3d from "./assets/redesign/hero-3d.webp";
+import avatar from "./assets/redesign/avatar-profile.webp";
+import icOps from "./assets/redesign/it-security-3d.webp";
+import icCloud from "./assets/redesign/cloud-automation-3d.webp";
+import icDev from "./assets/redesign/development-data-3d.webp";
 import logo from "./assets/logo.svg";
 import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills } from "./data.js";
 
@@ -75,16 +78,20 @@ function LangSwitch({ lang, setLang, t }) {
   );
 }
 
+const TRACK_ICONS = { ops: icOps, cloud: icCloud, dev: icDev };
+
+const GitHubMark = () => (
+  <svg className="gh-mark" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+  </svg>
+);
+
 /* GitHub contribution calendar from /api/contributions (token stays on the server).
    While loading it shows an empty grid; if the API fails it falls back to the latest PRs. */
-/* Card header: name and card title on the left, portrait on the right */
-const CardHead = ({ id, title }) => (
-  <div className="card-head">
-    <div>
-      <p className="card-head__name">Yevheniia Tobolovska</p>
-      <h2 id={id}>{title}</h2>
-    </div>
-    <img className="card-head__photo" src={portrait} alt="" width="72" height="72" decoding="async" />
+const PanelHead = ({ id, title }) => (
+  <div className="panel-head">
+    <GitHubMark />
+    <h2 id={id}>{title}</h2>
   </div>
 );
 
@@ -106,8 +113,8 @@ function Activity({ lang, t, latest }) {
 
   if (failed) {
     return (
-      <aside className="hero__log" aria-labelledby="latest-title">
-        <CardHead id="latest-title" title={t.latest} />
+      <aside className="panel gh" aria-labelledby="latest-title">
+        <PanelHead id="latest-title" title={t.latest} />
         <ol>
           {latest.map((c) => (
             <li key={c.pr}>
@@ -126,12 +133,16 @@ function Activity({ lang, t, latest }) {
   const width = weeks.length * CELL - 2;
 
   return (
-    <aside className="hero__log activity" aria-labelledby="activity-title" aria-busy={!data}>
-      <CardHead id="activity-title" title={t.activity} />
-      <p className="activity__total">
-        <span>{t.activityTotal}</span>
-        <strong>{data ? data.total.toLocaleString(LOCALES[lang]) : "–"}</strong>
-      </p>
+    <aside className="panel gh activity" aria-labelledby="activity-title" aria-busy={!data}>
+      <div className="gh__side">
+        <PanelHead id="activity-title" title={t.activity} />
+        <p className="activity__total">
+          <span>{t.activityTotal}</span>
+          <strong>{data ? data.total.toLocaleString(LOCALES[lang]) : "–"}</strong>
+        </p>
+        <Ext href={links.github} className="hero__log-more" t={t}>{t.activityProfile}</Ext>
+      </div>
+      <div className="gh__main">
       <svg
         className="activity__grid"
         viewBox={`0 0 ${width} ${7 * CELL - 2}`}
@@ -147,12 +158,12 @@ function Activity({ lang, t, latest }) {
         )}
       </svg>
       <div className="activity__foot">
-        <Ext href={links.github} className="hero__log-more" t={t}>{t.activityProfile}</Ext>
         <span className="activity__legend" aria-hidden="true">
           {t.activityLess}
           {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`lv${l}`} />)}
           {t.activityMore}
         </span>
+      </div>
       </div>
     </aside>
   );
@@ -417,7 +428,7 @@ export default function App() {
       <a className="skip" href="#main">{t.skip}</a>
 
       <header className="top">
-        <a href="#top" className="mark" aria-label="Yevheniia Tobolovska"><img src={logo} alt="" width="120" height="60" /></a>
+        <a href="#top" className="mark"><img src={logo} alt="" width="80" height="40" /><span className="mark__name"><span>Yevheniia</span> <span>Tobolovska</span></span></a>
         <nav aria-label="Sections">
           <a href="#work">{t.nav.work}</a>
           <a href="#labs">{t.nav.labs}</a>
@@ -429,31 +440,46 @@ export default function App() {
 
       <main id="main">
         <section className="hero" id="top">
-          <div className="hero__map" aria-hidden="true" dangerouslySetInnerHTML={{ __html: contours }} />
-          <div className="wrap hero__grid">
-            <div className="hero__text">
-              <h1>
-                {t.heroA} <span>{t.heroB}</span>
-              </h1>
-              <p className="hero__lede">{t.lede}</p>
-              <div className="hero__cta">
-                <a href="#work" className="btn btn--snow">{t.seeWork}</a>
-                <Ext href={links.github} className="btn btn--line" t={t}>GitHub</Ext>
-                <Ext href={links.linkedin} className="btn btn--line" t={t}>LinkedIn</Ext>
+          <div className="wrap">
+            <div className="hero__panel">
+              <div className="hero__text">
+                <h1>
+                  {t.heroA} <span>{t.heroB}</span>
+                </h1>
+                <p className="hero__lede">{t.heroLede}</p>
+                <p className="hero__qual">{t.heroQual}</p>
+                <div className="hero__cta">
+                  <a href="#work" className="btn btn--primary">{t.seeWork}</a>
+                  <a href="#contact" className="btn btn--line">{t.contactBtn}</a>
+                </div>
+                <p className="hero__links">
+                  <Ext href={links.github} className="link" t={t}>GitHub</Ext>
+                  <Ext href={links.linkedin} className="link" t={t}>LinkedIn</Ext>
+                </p>
+              </div>
+              <div className="hero__visual">
+                <img src={hero3d} alt={t.heroAlt} width="820" height="560" fetchpriority="high" decoding="async" />
               </div>
             </div>
+          </div>
+        </section>
 
+        <section className="areas" aria-labelledby="areas-title">
+          <div className="wrap">
+            <h2 id="areas-title" className="sr-only">{t.tracksTitle}</h2>
+            <ul className="tracks">
+              {tracks[lang].map((tr) => (
+                <li key={tr.key} className="track">
+                  <img src={TRACK_ICONS[tr.key]} alt="" width="240" height="240" loading="lazy" decoding="async" />
+                  <div>
+                    <h3>{tr.title}</h3>
+                    <p>{tr.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <Activity lang={lang} t={t} latest={latest} />
           </div>
-
-          <ul className="wrap tracks">
-            {tracks[lang].map((tr) => (
-              <li key={tr.title}>
-                <h2>{tr.title}</h2>
-                <p>{tr.text}</p>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section className="night" id="work" aria-labelledby="work-title">
@@ -503,12 +529,12 @@ export default function App() {
         </section>
 
         <section className="heather" id="contact" aria-labelledby="contact-title">
-          <div className="contact__map" aria-hidden="true" dangerouslySetInnerHTML={{ __html: contours }} />
           <div className="wrap contact">
+            <img className="contact__avatar" src={avatar} alt="" width="96" height="96" loading="lazy" decoding="async" />
             <h2 id="contact-title">{t.contactTitle}</h2>
             <p>{t.contactText}</p>
             <div className="hero__cta">
-              <Ext href={links.linkedin} className="btn btn--snow" t={t}>LinkedIn</Ext>
+              <Ext href={links.linkedin} className="btn btn--primary" t={t}>LinkedIn</Ext>
               <Ext href={links.github} className="btn btn--line" t={t}>GitHub</Ext>
             </div>
           </div>
