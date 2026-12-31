@@ -33,6 +33,9 @@ Public repository, live at tobolovska.no (Vercel). Treat everything you write he
 Run before proposing a change and report the real result:
 - `npm run build` must pass with no new warnings.
 - `npm audit --audit-level=high`: report findings. Do not run `npm audit fix` without approval.
-- `npm run preview`, then check widths 360, 390, 768 and 1440 px: no horizontal scroll, all three languages, language switch, GitHub panel and its fallback list.
 - `gitleaks detect --no-banner` if it is installed. Otherwise say it was not run.
-- There are no lint or test scripts yet. Never claim that tests ran.
+- `npm run test:e2e`: Playwright, Chromium, widths 360/768/1440. Run `npx playwright install chromium` once first.
+  - Tests use only synthetic data: `/api` is mocked in `tests/e2e/fixtures.js`, requests outside localhost fail.
+  - When you change text in `src/data.js`, update the expected strings in `tests/e2e/site.spec.js`.
+  - Never weaken or skip a test to make it pass. There is no lint script; never claim it ran.
+- For visual changes, also look at `npm run preview` at 360, 768 and 1440 px. The e2e tests have no screenshot comparison.

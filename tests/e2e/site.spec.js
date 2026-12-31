@@ -1,0 +1,125 @@
+import { test, expect, noHorizontalScroll } from "./fixtures.js";
+import { links } from "./links.js";
+
+// Expected text per language, copied from src/data.js. All API data is synthetic.
+const LANGS = {
+  nb: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-drift. Sikkerhet. AI.", nav: ["Arbeid", "Lab", "Prosjekter", "Kontakt"], contact: "La oss snakke", heading: "bidrag siste 12 måneder", latest: "Siste endringer" },
+  uk: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-інфраструктура. Безпека. AI.", nav: ["Робота", "Лабораторні", "Проєкти", "Контакти"], contact: "Давайте поговоримо", heading: "внесків за останні 12 місяців", latest: "Останні зміни" },
+  en: { total: /^1,234$/, h1: "IT Operations. Security. AI.", nav: ["Work", "Labs", "Projects", "Contact"], contact: "Let’s talk", heading: "contributions in the last 12 months", latest: "Latest changes" },
+};
+
+for (const [code, t] of Object.entries(LANGS)) {
+  test(`renders in ${code} without horizontal scroll`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", code);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.h1);
+    await expect(page.locator(".top nav a")).toHaveText(t.nav);
+    await expect(page.locator("#contact-title")).toHaveText(t.contact);
+    await noHorizontalScroll(page);
+    // Scroll through the page so lazy sections render, then check again
+    await page.locator(".foot").scrollIntoViewIfNeeded();
+    await noHorizontalScroll(page);
+  });
+}
+
+test("language switch updates the page and is remembered", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "nb");
+  await page.getByRole("button", { name: "УКР" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uk");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(LANGS.uk.h1);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uk");
+  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.locator(".top nav a")).toHaveText(LANGS.en.nav);
+  await expect(page.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("navigation links scroll to their sections", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  for (const id of ["work", "labs", "projects", "contact"]) {
+    await page.locator(`.top nav a[href="#${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+test("skip link is the first focusable element", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test on tablet and desktop");
+  await page.goto("/?lang=nb");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await expect(page.locator(".skip")).toHaveAttribute("href", "#main");
+});
+
+test("every internal link points to an existing element", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const hrefs = await page.locator('a[href^="#"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
+  expect(hrefs.length).toBeGreaterThan(3);
+  for (const href of hrefs) await expect(page.locator(href), href).toHaveCount(1);
+});
+
+test("external links open safely in a new tab", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const ext = page.locator('a[href^="http"]');
+  expect(await ext.count()).toBeGreaterThan(0);
+  for (const a of await ext.all()) {
+    await expect(a).toHaveAttribute("target", "_blank");
+    await expect(a).toHaveAttribute("rel", /noopener/);
+    await expect(a).toHaveAttribute("rel", /noreferrer/);
+  }
+});
+
+test("contact section links to LinkedIn and GitHub", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const contact = page.locator("#contact");
+  await contact.scrollIntoViewIfNeeded();
+  await expect(contact.locator(`a[href="${links.linkedin}"]`)).toBeVisible();
+  await expect(contact.locator(`a[href="${links.github}"]`)).toBeVisible();
+});
+
+test.describe("GitHub panel", () => {
+  for (const [code, t] of Object.entries(LANGS)) {
+    test(`shows the mocked calendar in ${code}`, async ({ page }) => {
+      await page.goto(`/?lang=${code}`);
+      const panel = page.locator(".gh.activity");
+      await panel.scrollIntoViewIfNeeded();
+      await expect(panel).toHaveAttribute("aria-busy", "false");
+      await expect(panel.locator(".gh__title")).toContainText(t.heading);
+      // Number format per language: space-separated in nb and uk, comma in en
+      await expect(panel.locator(".gh__title strong")).toHaveText(t.total);
+      await expect(panel.locator(".activity__grid rect")).toHaveCount(53 * 7);
+      await noHorizontalScroll(page);
+    });
+  }
+
+  test.describe("when the API fails", () => {
+    test.use({ api: "fail" });
+    test("falls back to the latest changes", async ({ page }) => {
+      await page.goto("/?lang=nb");
+      await expect(page.locator("#latest-title")).toHaveText(LANGS.nb.latest);
+      await expect(page.locator(".gh ol li")).toHaveCount(3);
+    });
+  });
+});
+
+test("fonts load, including Ukrainian letters", async ({ page }) => {
+  await page.goto("/?lang=uk");
+  await page.evaluate(() => document.fonts.ready);
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toContainText("і");
+  const result = await page.evaluate(async () => {
+    const sample = "Привіт ґ є ї і";
+    await document.fonts.load(`700 32px "Onest Variable"`, sample);
+    await document.fonts.load(`700 32px "Schibsted Grotesk Variable"`, "Security");
+    const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
+    return {
+      onest: loaded.some((f) => f.includes("Onest")),
+      schibsted: loaded.some((f) => f.includes("Schibsted")),
+      family: getComputedStyle(document.querySelector("h1")).fontFamily,
+    };
+  });
+  expect(result.onest, "Onest (Cyrillic) loaded").toBe(true);
+  expect(result.schibsted, "Schibsted Grotesk loaded").toBe(true);
+  expect(result.family).toContain("Schibsted Grotesk Variable");
+});
