@@ -1,0 +1,17 @@
+# Reviewed 2026-12-31. One fingerprint per finding, no path or rule wildcards.
+#
+# Findings: generic-api-key x3 in public/index.html, commit 6b15d0b (2025-06-30).
+# The file came from a portfolio template. Lines 18, 26 and 33 are og/twitter/
+# itemprop image URLs on raw.githubusercontent.com/soumyajit4419/Portfolio with a
+# "?token=" query string created in the template author's browser session.
+# - The token belongs to the template author's GitHub account, not to this
+#   repository or its owner. It never gave access to the owner's accounts.
+# - The upstream repository is public (anonymous git ls-remote works), so the
+#   URLs do not need any token.
+# - The file was deleted in 8e23446 (2026-11-25). The history is not rewritten.
+# - Expiry is NOT assumed: the token was not tested or used. GitHub community
+#   answers describe these raw tokens as short-lived and rotating, but there is
+#   no official GitHub documentation for that.
+6b15d0b366f0cbe75f060438d82a252c96df2bb4:public/index.html:generic-api-key:18
+6b15d0b366f0cbe75f060438d82a252c96df2bb4:public/index.html:generic-api-key:26
+6b15d0b366f0cbe75f060438d82a252c96df2bb4:public/index.html:generic-api-key:33
