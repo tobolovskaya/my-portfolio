@@ -307,7 +307,7 @@ for (const [code, m] of Object.entries(MEDIA)) {
     const sec = page.locator("#articles");
     await sec.scrollIntoViewIfNeeded();
     await expect(page.locator("#media-title")).toHaveText(m.title);
-    await expect(sec.locator(".media-card")).toHaveCount(3);
+    await expect(sec.locator(".media-card--video")).toHaveCount(3);
     for (const id of VIDEO_IDS) {
       const a = sec.locator(`a[href="https://www.youtube.com/watch?v=${id}"]`);
       await expect(a).toHaveCount(1);

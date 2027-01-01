@@ -1,0 +1,18 @@
+{
+  "id": "green-ci-secure-code",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "category": { "nb": "DevSecOps", "uk": "DevSecOps", "en": "DevSecOps" },
+  "cover": "cover.webp",
+  "coverAlt": {
+    "nb": "Illustrasjon: en CI-pipeline der alle kontroller er grønne, men sikkerhetsskjoldet på slutten har en sprekk.",
+    "uk": "Ілюстрація: CI-пайплайн, де всі перевірки зелені, але щит безпеки в кінці має тріщину.",
+    "en": "Illustration: a CI pipeline where every check is green, but the security shield at the end is cracked."
+  },
+  "ogImage": "og.jpg",
+  "description": {
+    "nb": "Alle automatiske kontroller var grønne, men svakheter fantes likevel. Hva jeg lærte av portefølje, Terraform og en AI-agent.",
+    "uk": "Усі автоматичні перевірки були зеленими, але слабкі місця все одно залишалися. Чого мене навчили портфоліо, Terraform і AI-агент.",
+    "en": "Every automated check passed, yet weaknesses remained. What my portfolio, a Terraform project and an AI agent taught me about security."
+  }
+}

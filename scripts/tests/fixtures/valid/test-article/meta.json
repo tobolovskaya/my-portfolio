@@ -1,0 +1,14 @@
+{
+  "id": "test-article",
+  "published": "2026-01-10",
+  "updated": "2026-01-12",
+  "category": { "nb": "DevSecOps", "uk": "DevSecOps", "en": "DevSecOps" },
+  "cover": "cover.webp",
+  "coverAlt": { "nb": "Syntetisk testbilde", "uk": "Синтетичне тестове зображення", "en": "Synthetic test image" },
+  "ogImage": "og.jpg",
+  "description": {
+    "nb": "En syntetisk testartikkel for artikkelsystemet, med overskrifter, lister og lenker.",
+    "uk": "Синтетична тестова стаття для системи статей із заголовками, списками та посиланнями.",
+    "en": "A synthetic test article for the article system, with headings, lists and links."
+  }
+}
