@@ -6,7 +6,7 @@ import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
 import icAgent from "./assets/redesign/ai-agent-security-3d.webp";
 import logo from "./assets/logo.svg";
-import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt, videos } from "./data.js";
+import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, about, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt, videos } from "./data.js";
 
 const STORAGE_KEY = "lang";
 const SR_DIFF = {
@@ -696,16 +696,41 @@ export default function App() {
           <Filmstrip lang={lang} t={t} />
         </section>
 
-        <section className="tools-sec" id="skills" aria-labelledby="skills-title">
+        <section className="tools-sec" id="about" aria-labelledby="about-title">
           <div className="wrap">
-            <h2 id="skills-title" className="title">{t.toolsTitle}</h2>
-            <div className="runin">
-              {skills[lang].map((s) => (
-                <p key={s.group}>
-                  <strong>{s.group}</strong> {s.items.join(", ")}.
-                </p>
+            <div className="labs-head">
+              <h2 id="about-title" className="title">{t.toolsTitle}</h2>
+              <div>
+                <p className="intro">{t.aboutText}</p>
+                <p className="intro about-edu">{t.aboutEdu}</p>
+              </div>
+            </div>
+            <div className="about-grid">
+              {about.map((g) => (
+                <div key={g.group} className={`about-col about-col--${g.group}`}>
+                  <h3>{t.aboutGroups[g.group]}</h3>
+                  <ul>
+                    {g.items.map((it) => (
+                      <li key={it.area.en}>
+                        <strong>{it.area[lang]}</strong>
+                        <ul className="chips" aria-label={it.area[lang]}>
+                          {it.tools.map((tool) => <li key={tool}>{tool}</li>)}
+                          {it.extra && <li>{it.extra[lang]}</li>}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                  {g.group === "learning" && <p className="about-note">{t.aboutNote}</p>}
+                </div>
               ))}
-              <p><strong>{t.languages}</strong> {t.languageList}</p>
+            </div>
+            <div className="about-langs">
+              <h3>{t.languages}</h3>
+              <ul>
+                {t.languageList.map((l) => (
+                  <li key={l.name}><strong>{l.name}</strong> – {l.level}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

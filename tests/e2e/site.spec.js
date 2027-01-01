@@ -289,6 +289,40 @@ for (const [code, m] of Object.entries(MEDIA)) {
   });
 }
 
+// About me: expected text per language, copied from src/data.js
+const ABOUT = {
+  nb: { title: "Om meg og verktøykasse", edu: "Master i Computer Science", groups: ["Praktisk arbeidserfaring", "Egne prosjekter og laber", "Lærer nå"], note: "SC-200 og CCNA er under forberedelse" },
+  uk: { title: "Про мене та інструменти", edu: "Магістр Computer Science", groups: ["Практичний досвід роботи", "Власні проєкти й лаби", "Вивчаю зараз"], note: "До SC-200 і CCNA я зараз готуюся" },
+  en: { title: "About me & toolbox", edu: "Master’s in Computer Science", groups: ["Hands-on work experience", "Own projects and labs", "Learning now"], note: "I am preparing for SC-200 and CCNA" },
+};
+
+for (const [code, a] of Object.entries(ABOUT)) {
+  test(`about section separates work, projects and learning (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#about");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#about-title")).toHaveText(a.title);
+    await expect(sec.locator(".about-edu")).toContainText(a.edu);
+    await expect(sec.locator(".about-col h3")).toHaveText(a.groups);
+    // SC-200 and CCNA appear only under "learning", never as completed
+    const learning = sec.locator(".about-col--learning");
+    await expect(learning).toContainText("SC-200");
+    await expect(learning).toContainText("CCNA");
+    await expect(learning.locator(".about-note")).toContainText(a.note);
+    for (const col of ["work", "projects"]) {
+      await expect(sec.locator(`.about-col--${col}`)).not.toContainText("SC-200");
+      await expect(sec.locator(`.about-col--${col}`)).not.toContainText("CCNA");
+    }
+    // Language levels as stated by the owner
+    await expect(sec.locator(".about-langs li")).toHaveCount(3);
+    await expect(sec.locator(".about-langs li").first()).toContainText("B2");
+    // Python is shown with documented lab use; Power BI and SQL stay under learning
+    await expect(sec.locator(".about-col--projects")).toContainText("crypto-config-hardening");
+    await expect(learning).toContainText("Power BI");
+    await noHorizontalScroll(page);
+  });
+}
+
 test("fonts load, including Ukrainian letters", async ({ page }) => {
   await page.goto("/?lang=uk");
   await page.evaluate(() => document.fonts.ready);

@@ -293,6 +293,20 @@ code { font-family: var(--code); font-size: 0.9em; }
 .media-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1rem; }
 .media-card h3 { margin-top: 0.75rem; }
 
+/* ---------- about me ---------- */
+.about-edu { margin-top: 0.5rem; color: var(--text); }
+.about-grid { margin-top: clamp(2rem, 5vh, 3rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.about-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1.25rem, 2.5vw, 1.75rem); }
+.about-col h3 { font-size: 1.1rem; line-height: 1.25; }
+.about-col--learning { border-style: dashed; }
+.about-col > ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1.1rem; }
+.about-col .chips { margin-top: 0.5rem; }
+.about-note { margin-top: 1rem; color: var(--muted); font-size: 0.92rem; }
+.about-langs { margin-top: var(--gap); }
+.about-langs h3 { font-size: 1.1rem; line-height: 1.25; }
+.about-langs ul { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; color: var(--muted); }
+.about-langs strong { color: var(--text); font-weight: 600; }
+
 /* ---------- labs: card grid ---------- */
 .labs-sec { padding: var(--section) 0 clamp(2.5rem, 6vh, 4rem); border-top: 1px solid var(--border); }
 .labs-head { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1rem clamp(2rem, 6vw, 6rem); align-items: end; }
@@ -415,15 +429,8 @@ code { font-family: var(--code); font-size: 0.9em; }
 .frame p { color: var(--muted); grid-column: 1; }
 .frame .frame__links { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 1rem; align-self: start; }
 
-/* ---------- toolbox: run-in type ---------- */
+/* ---------- about me and toolbox ---------- */
 .tools-sec { padding: clamp(2.5rem, 6vh, 4rem) 0 var(--section); }
-.runin { margin-top: 2rem; max-width: 62rem; }
-.runin p {
-  font-size: clamp(1.15rem, 2vw, 1.55rem); line-height: 1.45; letter-spacing: -0.01em; color: var(--muted);
-  padding: 0.9rem 0; border-top: 1px solid var(--border);
-}
-.runin strong { color: var(--text); font-weight: 700; margin-right: 0.4rem; }
-.runin strong::after { content: ""; display: inline-block; width: 0.4em; height: 0.4em; margin-left: 0.45rem; border-radius: 50%; background: var(--accent); vertical-align: 0.15em; }
 
 /* ---------- contact ---------- */
 .heather { padding: 0 0 var(--section); }
@@ -471,7 +478,7 @@ code { font-family: var(--code); font-size: 0.9em; }
   .viewer__tab { flex: none; grid-template-columns: auto; border-bottom: 0; border-right: 1px solid var(--border); padding: 0.8rem 1rem; }
   .viewer__tabtitle { display: none; }
   .viewer__tab[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
-  .labs-head, .lab-grid, .strip-head, .own-split, .media-grid { grid-template-columns: 1fr; }
+  .labs-head, .lab-grid, .strip-head, .own-split, .media-grid, .about-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .top { flex-wrap: wrap; }

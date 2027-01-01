@@ -108,9 +108,17 @@ export const ui = {
     demo: "Demo",
     pause: "Pause",
     play: "Spill av",
-    toolsTitle: "Verktøykasse",
+    toolsTitle: "Om meg og verktøykasse",
+    aboutText: "Jeg er IKT-konsulent i energisektoren i Norge. Faglig fokuserer jeg på IT-drift, cybersikkerhet, skyinfrastruktur, DevSecOps og AI-integrasjon, og jeg har også erfaring med full stack-utvikling og dataanalyse.",
+    aboutEdu: "Master i Computer Science, godkjent av HK-dir.",
+    aboutGroups: { work: "Praktisk arbeidserfaring", projects: "Egne prosjekter og laber", learning: "Lærer nå" },
+    aboutNote: "SC-200 og CCNA er under forberedelse. Ingen av dem er fullført ennå.",
     languages: "Språk",
-    languageList: "ukrainsk, norsk, engelsk.",
+    languageList: [
+      { name: "Norsk", level: "B2, Norskprøven bestått i desember 2026" },
+      { name: "Ukrainsk", level: "morsmål" },
+      { name: "Engelsk", level: "under videre utvikling" },
+    ],
     contactTitle: "La oss snakke",
     contactText: "Spørsmål om IT-drift, sikkerhet eller frontend? Send meg en melding.",
     foot: "React og Vite på Vercel. Strenge sikkerhetsheadere, ingen tredjepartsforespørsler, besøksstatistikk med Vercel Web Analytics.",
@@ -200,9 +208,17 @@ export const ui = {
     demo: "Демо",
     pause: "Пауза",
     play: "Відтворити",
-    toolsTitle: "Інструменти",
+    toolsTitle: "Про мене та інструменти",
+    aboutText: "Я IT-консультантка в енергетичному секторі Норвегії. Мій професійний фокус — IT-експлуатація, кібербезпека, хмарна інфраструктура, DevSecOps та інтеграція AI, а також маю досвід full stack-розробки й аналізу даних.",
+    aboutEdu: "Магістр Computer Science, диплом визнано HK-dir.",
+    aboutGroups: { work: "Практичний досвід роботи", projects: "Власні проєкти й лаби", learning: "Вивчаю зараз" },
+    aboutNote: "До SC-200 і CCNA я зараз готуюся. Жодну з них ще не складено.",
     languages: "Мови",
-    languageList: "українська, норвезька, англійська.",
+    languageList: [
+      { name: "Норвезька", level: "B2, Norskprøven складено в грудні 2026" },
+      { name: "Українська", level: "рідна" },
+      { name: "Англійська", level: "продовжую вдосконалювати" },
+    ],
     contactTitle: "Давайте поговоримо",
     contactText: "Питання про IT-експлуатацію, безпеку чи фронтенд? Напишіть мені.",
     foot: "React і Vite на Vercel. Суворі security headers, без сторонніх запитів, статистика відвідувань через Vercel Web Analytics.",
@@ -292,9 +308,17 @@ export const ui = {
     demo: "Live demo",
     pause: "Pause",
     play: "Play",
-    toolsTitle: "Toolbox",
+    toolsTitle: "About me & toolbox",
+    aboutText: "I am an IT consultant in the energy sector in Norway. My professional focus is IT operations, cybersecurity, cloud infrastructure, DevSecOps and AI integration, and I also have experience with full-stack development and data analysis.",
+    aboutEdu: "Master’s in Computer Science, recognised by HK-dir.",
+    aboutGroups: { work: "Hands-on work experience", projects: "Own projects and labs", learning: "Learning now" },
+    aboutNote: "I am preparing for SC-200 and CCNA. Neither is completed yet.",
     languages: "Languages",
-    languageList: "Ukrainian, Norwegian, English.",
+    languageList: [
+      { name: "Norwegian", level: "B2, Norskprøven passed in December 2026" },
+      { name: "Ukrainian", level: "native" },
+      { name: "English", level: "still improving" },
+    ],
     contactTitle: "Let’s talk",
     contactText: "Questions about IT operations, security or front-end? Send me a message.",
     foot: "React and Vite on Vercel. Strict security headers, no third-party requests, visitor statistics with Vercel Web Analytics.",
@@ -898,23 +922,29 @@ export const frontEnd = [
   },
 ];
 
-export const skills = {
-  nb: [
-    { group: "Drift", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "Windows-imaging", "brukerstøtte", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Sky og sikkerhet", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Utvikling", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST API", "Python"] },
-    { group: "Design og data", items: ["Figma", "Adobe", "mobil først-UX", "Power BI"] },
-  ],
-  uk: [
-    { group: "Експлуатація", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "образи Windows", "підтримка користувачів", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Хмара й безпека", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Розробка", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST API", "Python"] },
-    { group: "Дизайн і дані", items: ["Figma", "Adobe", "mobile-first UX", "Power BI"] },
-  ],
-  en: [
-    { group: "Operations", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "Windows imaging", "user support", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Cloud & Security", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Development", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST APIs", "Python"] },
-    { group: "Design & Data", items: ["Figma", "Adobe", "mobile-first UX", "Power BI"] },
-  ],
-};
+/* About me: competence areas grouped by how I use them (work, own projects, learning). */
+export const about = [
+  {
+    group: "work",
+    items: [
+      { area: { nb: "IT Operations", uk: "IT Operations", en: "IT Operations" }, tools: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access"], extra: { nb: "Windows-imaging og brukerstøtte", uk: "образи Windows і підтримка користувачів", en: "Windows imaging and user support" } },
+    ],
+  },
+  {
+    group: "projects",
+    items: [
+      { area: { nb: "Cloud & DevSecOps", uk: "Cloud & DevSecOps", en: "Cloud & DevSecOps" }, tools: ["AWS", "Terraform", "Kubernetes", "Docker", "GitHub Actions", "Checkov", "gitleaks"] },
+      { area: { nb: "AI & Agent Security", uk: "AI & Agent Security", en: "AI & Agent Security" }, tools: ["Prompt injection", "Least privilege", "Human-in-the-loop", "Supply chain"] },
+      { area: { nb: "Full Stack Development", uk: "Full Stack Development", en: "Full Stack Development" }, tools: ["React", "React Native", "Expo", "TypeScript"], extra: { nb: "API-integrasjoner", uk: "інтеграції API", en: "API integrations" } },
+      { area: { nb: "Python i laber", uk: "Python у лабах", en: "Python in labs" }, tools: ["Python", "pytest"], extra: { nb: "secure-youtube-agent, crypto-config-hardening", uk: "secure-youtube-agent, crypto-config-hardening", en: "secure-youtube-agent, crypto-config-hardening" } },
+    ],
+  },
+  {
+    group: "learning",
+    items: [
+      { area: { nb: "Cybersecurity · SC-200", uk: "Cybersecurity · SC-200", en: "Cybersecurity · SC-200" }, tools: ["Microsoft Sentinel", "Defender XDR", "KQL"] },
+      { area: { nb: "Nettverk · CCNA", uk: "Мережі · CCNA", en: "Networking · CCNA" }, tools: ["Cisco IOS", "VLAN", "ACL"] },
+      { area: { nb: "Data & Analytics", uk: "Data & Analytics", en: "Data & Analytics" }, tools: ["Power BI", "Python", "SQL"] },
+    ],
+  },
+];
