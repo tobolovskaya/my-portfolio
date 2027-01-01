@@ -249,8 +249,8 @@ function Labs({ lang, t }) {
   const count = (a) => (a === "all" ? labs.length : labs.filter((l) => l.area === a).length);
   const shown = labs.filter((l) => match(l.area)).length;
 
-  // Cards in the current filter, the "next stop" card last; 4 per page.
-  const order = [...labs.filter((l) => match(l.area)).map((l) => l.repo), ...(match("net") ? ["next"] : [])];
+  // Cards in the current filter; 4 per page.
+  const order = labs.filter((l) => match(l.area)).map((l) => l.repo);
   const pages = Math.max(1, Math.ceil(order.length / PAGE));
   const onPage = (key) => {
     const i = order.indexOf(key);
@@ -301,11 +301,6 @@ function Labs({ lang, t }) {
               </div>
             </li>
           ))}
-          <li className="lab-card lab-card--next" data-reveal hidden={!onPage("next")}>
-            <span className="origin origin--next">{t.nextStop}</span>
-            <h3>{t.nextTitle}</h3>
-            <p className="lab-card__text">{t.nextText}</p>
-          </li>
         </ul>
 
         {pages > 1 && (
@@ -603,10 +598,14 @@ export default function App() {
 
       <header className="top">
         <a href="#top" className="mark" aria-label="Yevheniia Tobolovska"><img src={logo} alt="" width="120" height="60" /></a>
-        <nav aria-label="Sections">
+        {/* On narrow screens the menu scrolls sideways; keep the focused link fully visible */}
+        <nav aria-label={t.navLabel} onFocus={(e) => e.target.scrollIntoView?.({ block: "nearest", inline: "nearest" })}>
           <a href="#work">{t.nav.work}</a>
+          <a href="#ai-security">{t.nav.ai}</a>
+          <a href="#articles">{t.nav.articles}</a>
           <a href="#labs">{t.nav.labs}</a>
           <a href="#projects">{t.nav.builds}</a>
+          <a href="#about">{t.nav.about}</a>
           <a href="#contact">{t.nav.contact}</a>
         </nav>
         <LangSwitch lang={lang} setLang={setLang} t={t} />
