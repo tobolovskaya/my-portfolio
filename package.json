@@ -7,8 +7,9 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node scripts/build-articles.mjs && vite",
+    "build": "node --test --test-reporter=dot scripts/tests/ && node scripts/build-articles.mjs && vite build",
+    "test:articles": "node --test scripts/tests/",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
