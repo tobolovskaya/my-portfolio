@@ -70,12 +70,60 @@ test("external links open safely in a new tab", async ({ page }) => {
   }
 });
 
-test("contact section links to LinkedIn and GitHub", async ({ page }) => {
+test("contact section links to LinkedIn, GitHub, YouTube and X", async ({ page }) => {
   await page.goto("/?lang=nb");
   const contact = page.locator("#contact");
   await contact.scrollIntoViewIfNeeded();
-  await expect(contact.locator(`a[href="${links.linkedin}"]`)).toBeVisible();
-  await expect(contact.locator(`a[href="${links.github}"]`)).toBeVisible();
+  for (const href of [links.linkedin, links.github, links.youtube, links.x]) {
+    await expect(contact.locator(`a[href="${href}"]`), href).toBeVisible();
+  }
+});
+
+test("hero links to GitHub, LinkedIn, YouTube and X", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const hero = page.locator(".hero__links");
+  for (const href of [links.github, links.linkedin, links.youtube, links.x]) {
+    await expect(hero.locator(`a[href="${href}"]`), href).toBeVisible();
+  }
+});
+
+// Titles per language, copied from src/data.js
+const TITLES = {
+  nb: "Yevheniia Tobolovska | IT-drift, cybersikkerhet og AI",
+  uk: "Євгенія Тоболовська | IT-експлуатація, кібербезпека та AI",
+  en: "Yevheniia Tobolovska | IT Operations, Cybersecurity & AI",
+};
+
+for (const [code, title] of Object.entries(TITLES)) {
+  test(`page title and description follow the language (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    await expect(page).toHaveTitle(title);
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description.length).toBeGreaterThan(80);
+    expect(description.length).toBeLessThan(170);
+  });
+}
+
+test("static head has canonical, Open Graph and Twitter metadata with absolute URLs", async ({ page }) => {
+  // Social crawlers read the HTML as served, without running JavaScript
+  const res = await page.request.get("/");
+  const html = await res.text();
+  expect(html).toContain('<link rel="canonical" href="https://tobolovska.no/" />');
+  expect(html).toContain('<meta property="og:url" content="https://tobolovska.no/" />');
+  expect(html).toContain('<meta property="og:image" content="https://tobolovska.no/og-image.jpg" />');
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+  expect(html).toContain('<meta name="twitter:image" content="https://tobolovska.no/og-image.jpg" />');
+  expect(html).toContain(`<title>${TITLES.nb}</title>`);
+});
+
+test("share image, robots.txt and sitemap are served", async ({ page }) => {
+  const img = await page.request.get("/og-image.jpg");
+  expect(img.ok()).toBe(true);
+  expect(img.headers()["content-type"]).toContain("image/jpeg");
+  const robots = await (await page.request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap: https://tobolovska.no/sitemap.xml");
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://tobolovska.no/</loc>");
 });
 
 test.describe("GitHub panel", () => {

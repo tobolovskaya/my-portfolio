@@ -14,15 +14,17 @@ export const LANGS = [
 
 export const links = {
   github: "https://github.com/tobolovskaya",
-  linkedin: "https://www.linkedin.com/in/yevheniia-tobolovska",
+  linkedin: "https://www.linkedin.com/in/yevheniia-tobolovska/",
+  youtube: "https://www.youtube.com/@rootYT_no",
+  x: "https://x.com/tobolovskaya",
   platform: "https://github.com/tobolovskaya/aws-eks-terraform-platform",
 };
 
 /* ---------- interface strings ---------- */
 export const ui = {
   nb: {
-    title: "Yevheniia Tobolovska · IT-drift, sikkerhet og frontend",
-    description: "IT-drift og sikkerhet, skyinfrastruktur som kode, og frontend- og mobilutvikling. Basert i Norge.",
+    title: "Yevheniia Tobolovska | IT-drift, cybersikkerhet og AI",
+    description: "IKT-konsulent i Norge: IT-drift, cybersikkerhet, skyinfrastruktur som kode, DevSecOps og AI-integrasjon. Prosjekter, laber og kode på GitHub.",
     skip: "Hopp til innhold",
     langLabel: "Språk",
     nav: { work: "Arbeid", labs: "Lab", builds: "Prosjekter", contact: "Kontakt" },
@@ -84,8 +86,8 @@ export const ui = {
     screenshot: (t) => `Skjermbilde av ${t}`,
   },
   uk: {
-    title: "Євгенія Тоболовська · IT-експлуатація, безпека та фронтенд",
-    description: "IT-експлуатація та безпека, хмарна інфраструктура як код, фронтенд і мобільна розробка. Норвегія.",
+    title: "Євгенія Тоболовська | IT-експлуатація, кібербезпека та AI",
+    description: "IT-консультантка в Норвегії: IT-експлуатація, кібербезпека, хмарна інфраструктура як код, DevSecOps та інтеграція AI. Проєкти, лаби й код на GitHub.",
     skip: "Перейти до змісту",
     langLabel: "Мова",
     nav: { work: "Робота", labs: "Лабораторні", builds: "Проєкти", contact: "Контакти" },
@@ -147,8 +149,8 @@ export const ui = {
     screenshot: (t) => `Скриншот ${t}`,
   },
   en: {
-    title: "Yevheniia Tobolovska · IT Operations, Security & Front-End",
-    description: "IT operations and security, cloud infrastructure as code, and front-end & mobile development. Based in Norway.",
+    title: "Yevheniia Tobolovska | IT Operations, Cybersecurity & AI",
+    description: "IT consultant in Norway: IT operations, cybersecurity, cloud infrastructure as code, DevSecOps and AI integration. Projects, labs and code on GitHub.",
     skip: "Skip to content",
     langLabel: "Language",
     nav: { work: "Work", labs: "Labs", builds: "Projects", contact: "Contact" },
