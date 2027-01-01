@@ -257,6 +257,38 @@ test("the three competence cards stay unchanged", async ({ page }) => {
   await expect(page.locator(".tracks > li")).toHaveCount(3);
 });
 
+// Articles & Videos: expected text per language, copied from src/data.js
+const MEDIA = {
+  nb: { title: "Artikler og videoer", watch: "Se på YouTube", channel: "Alle videoer på root@YT" },
+  uk: { title: "Статті та відео", watch: "Дивитися на YouTube", channel: "Усі відео на root@YT" },
+  en: { title: "Articles & Videos", watch: "Watch on YouTube", channel: "All videos on root@YT" },
+};
+const VIDEO_IDS = ["NR2hw9mo1VE", "-PXC3RkynLU", "-sMYmzz3QzI"];
+
+for (const [code, m] of Object.entries(MEDIA)) {
+  test(`videos section links the three published videos (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#articles");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#media-title")).toHaveText(m.title);
+    await expect(sec.locator(".media-card")).toHaveCount(3);
+    for (const id of VIDEO_IDS) {
+      const a = sec.locator(`a[href="https://www.youtube.com/watch?v=${id}"]`);
+      await expect(a).toHaveCount(1);
+      await expect(a).toContainText(m.watch);
+    }
+    await expect(sec.locator(`a[href="${links.youtube}"]`)).toContainText(m.channel);
+    // Thumbnails are local files, never an embedded player
+    await expect(sec.locator("iframe")).toHaveCount(0);
+    for (const img of await sec.locator(".media-card img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      expect(new URL(await img.evaluate((el) => el.currentSrc || el.src)).origin).toBe(new URL(page.url()).origin);
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    }
+    await noHorizontalScroll(page);
+  });
+}
+
 test("fonts load, including Ukrainian letters", async ({ page }) => {
   await page.goto("/?lang=uk");
   await page.evaluate(() => document.fonts.ready);

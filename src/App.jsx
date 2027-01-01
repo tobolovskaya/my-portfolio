@@ -6,7 +6,7 @@ import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
 import icAgent from "./assets/redesign/ai-agent-security-3d.webp";
 import logo from "./assets/logo.svg";
-import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt } from "./data.js";
+import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt, videos } from "./data.js";
 
 const STORAGE_KEY = "lang";
 const SR_DIFF = {
@@ -507,6 +507,36 @@ function AgentSecurity({ lang, t }) {
   );
 }
 
+/* Published videos as plain links with local thumbnails: no embedded players, no third-party requests. */
+function Media({ lang, t }) {
+  return (
+    <section className="labs-sec media-sec" id="articles" aria-labelledby="media-title">
+      <div className="wrap">
+        <div className="labs-head">
+          <h2 id="media-title" className="title">{t.mediaTitle}</h2>
+          <p className="intro">{t.mediaIntro}</p>
+        </div>
+        <ul className="media-grid">
+          {videos.map((v) => (
+            <li key={v.id} className="lab-card media-card" data-reveal>
+              <img src={v.img} alt="" width="640" height="360" loading="lazy" decoding="async" />
+              <span className="origin origin--own">{t.mediaCats[v.cat]}</span>
+              <h3 lang="en">{v.title}</h3>
+              <p className="lab-card__text">{v[lang]}</p>
+              <div className="lab-card__foot">
+                <Ext href={`https://www.youtube.com/watch?v=${v.id}`} className="link" t={t}>{t.watch}</Ext>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="night__foot">
+          <Ext href={links.youtube} className="link" t={t}>{t.mediaChannel}</Ext>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* Auto-scrolling filmstrip. Pauses on hover and focus, and has a visible pause button. */
 function Filmstrip({ lang, t }) {
   const [paused, setPaused] = useState(false);
@@ -653,6 +683,8 @@ export default function App() {
         <OwnSecurity lang={lang} t={t} />
 
         <AgentSecurity lang={lang} t={t} />
+
+        <Media lang={lang} t={t} />
 
         <Labs lang={lang} t={t} />
 
