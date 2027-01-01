@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, noHorizontalScroll } from "./fixtures.js";
 import { links } from "./links.js";
 
@@ -186,6 +187,41 @@ test("older changes without a test note show only the reason", async ({ page }) 
   const work = page.locator("#work");
   await work.locator("#tab-10").click();
   await expect(work.locator(".viewer__notes p")).toHaveCount(1);
+});
+
+// Own portfolio security case: expected text per language, copied from src/data.js
+const OWN = {
+  nb: { title: "Sikkerhet i min egen portefølje", why: "Hvorfor grønn CI ikke er nok" },
+  uk: { title: "Безпека мого власного портфоліо", why: "Чому зеленого CI недостатньо" },
+  en: { title: "Securing my own portfolio", why: "Why green CI is not enough" },
+};
+
+for (const [code, o] of Object.entries(OWN)) {
+  test(`own security case links the real PRs (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#own-security");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#own-title")).toHaveText(o.title);
+    const cards = sec.locator(".own-grid > li");
+    await expect(cards).toHaveCount(4);
+    for (const pr of [30, 35, 36, 37]) {
+      await expect(sec.locator(`a[href="https://github.com/tobolovskaya/my-portfolio/pull/${pr}"]`)).toHaveCount(1);
+    }
+    await expect(sec.locator(".callout h3")).toHaveText(o.why);
+    await expect(sec.locator(".callout li")).toHaveCount(3);
+    await noHorizontalScroll(page);
+  });
+}
+
+test("CI excerpt on the page matches .github/workflows/ci.yml line by line", async ({ page }) => {
+  const source = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8").split("\n");
+  await page.goto("/?lang=nb");
+  const lines = await page.locator("#own-security .excerpt .diff__line").allTextContents();
+  expect(lines.length).toBeGreaterThan(5);
+  for (const line of lines) {
+    if (line === "…") continue;
+    expect(source, `not in ci.yml: ${line}`).toContain(line);
+  }
 });
 
 test("fonts load, including Ukrainian letters", async ({ page }) => {

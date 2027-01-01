@@ -5,7 +5,7 @@ import icOps from "./assets/redesign/it-security-3d.webp";
 import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
 import logo from "./assets/logo.svg";
-import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills } from "./data.js";
+import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt } from "./data.js";
 
 const STORAGE_KEY = "lang";
 const SR_DIFF = {
@@ -393,6 +393,74 @@ function DiffViewer({ lang, t }) {
   );
 }
 
+/* Code excerpt in the diff style; every line is shown as-is, "…" marks skipped lines. */
+function CodeExcerpt({ file, lines, label }) {
+  return (
+    <figure className="excerpt">
+      <div className="viewer__bar">
+        <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+        <code className="viewer__file">{file}</code>
+      </div>
+      <pre className="diff" tabIndex={0} role="region" aria-label={label}>
+        {lines.map((text, i) => (
+          <span key={i} className={`diff__line${text === "…" ? " diff__line--ctx" : ""}`}>{text}</span>
+        ))}
+      </pre>
+    </figure>
+  );
+}
+
+/* Security in this site's own repository: real PRs, one CI excerpt, and the limits of green CI. */
+function OwnSecurity({ lang, t }) {
+  return (
+    <section className="night own-sec" id="own-security" aria-labelledby="own-title">
+      <div className="wrap">
+        <div className="night__head">
+          <h2 id="own-title">{t.ownTitle}</h2>
+          <div>
+            <p>{t.ownIntro}</p>
+            <dl className="facts">
+              <div><dt>{t.ownFactPrs}</dt><dd>{ownSecurity.length}</dd></div>
+              <div><dt>{t.ownFactJobs}</dt><dd>3</dd></div>
+              <div><dt>{t.ownFactAuto}</dt><dd>0</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <ul className="lab-grid own-grid">
+          {ownSecurity.map((c) => (
+            <li key={c.pr} className="lab-card" data-reveal>
+              <span className="origin origin--own">#{c.pr}</span>
+              <h3>{c[lang].title}</h3>
+              <p className="lab-card__text">{c[lang].text}</p>
+              <ul className="chips" aria-label="Tools">
+                {c.tools.map((tool) => <li key={tool}>{tool}</li>)}
+              </ul>
+              <div className="lab-card__foot">
+                <Ext href={`${portfolioRepo}/pull/${c.pr}`} className="link" t={t}>{t.ownPr(c.pr)}</Ext>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="own-split">
+          <CodeExcerpt file={ownCiExcerpt.file} lines={ownCiExcerpt.lines} label={t.ownCode} />
+          <div className="callout">
+            <h3>{t.ownWhyTitle}</h3>
+            <ul>
+              {t.ownWhy.map((w) => <li key={w}>{w}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <p className="night__foot">
+          <Ext href={portfolioRepo} className="link" t={t}>{t.ownFoot}</Ext>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* Auto-scrolling filmstrip. Pauses on hover and focus, and has a visible pause button. */
 function Filmstrip({ lang, t }) {
   const [paused, setPaused] = useState(false);
@@ -535,6 +603,8 @@ export default function App() {
             </p>
           </div>
         </section>
+
+        <OwnSecurity lang={lang} t={t} />
 
         <Labs lang={lang} t={t} />
 

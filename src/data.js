@@ -57,6 +57,20 @@ export const ui = {
     tested: "Testet",
     caseFoot: "Ikke alt er løst: Argo CD kjører fortsatt uten TLS (--insecure), og det følges opp. Andre gjenstående funn er planlagt eller hoppet over med skriftlig begrunnelse.",
     caseLink: "Repo og alle PR-er",
+    ownTitle: "Sikkerhet i min egen portefølje",
+    ownIntro: "Samme praksis som i Terraform-caset, brukt på dette nettstedet: automatiske sjekker ved hver pull request, tester med syntetiske data og menneskelig godkjenning før noe går ut.",
+    ownFactPrs: "Pull requests",
+    ownFactJobs: "CI-jobber per PR",
+    ownFactAuto: "Automatiske merges",
+    ownPr: (n) => `PR #${n}`,
+    ownCode: "Utdrag fra CI-konfigurasjonen",
+    ownWhyTitle: "Hvorfor grønn CI ikke er nok",
+    ownWhy: [
+      "CI var grønn mens footeren lovet «ingen sporing». Ingen test sjekket om teksten stemte med koden. Det fant en manuell gjennomgang, og #36 og #37 rettet det.",
+      "Skannere finner kjente mønstre, ikke sammenheng. Gitleaks fant tre gamle treff i historikken, men om et token er ufarlig må et menneske vurdere og dokumentere.",
+      "Tester beviser bare det de tester. Derfor leser jeg hver endring før merge, Dependabot-oppdateringer blir testet hver for seg, og ingenting merges automatisk.",
+    ],
+    ownFoot: "Repo, CI og alle PR-er",
     labsTitle: "Sikkerhetslab",
     labsIntro: "Oppgaver fra mastergraden min i informatikk og egne laber. Hver lab viser ett målbart resultat, og koden ligger på GitHub.",
     repo: "Repo",
@@ -121,6 +135,20 @@ export const ui = {
     tested: "Перевірено",
     caseFoot: "Не все вирішено: Argo CD досі працює без TLS (--insecure), і це ще треба виправити. Решта знахідок заплановані або пропущені з письмовим поясненням.",
     caseLink: "Репозиторій і всі PR",
+    ownTitle: "Безпека мого власного портфоліо",
+    ownIntro: "Та сама практика, що й у Terraform-кейсі, застосована до цього сайту: автоматичні перевірки в кожному pull request, тести на синтетичних даних і схвалення людиною, перш ніж щось потрапить на сайт.",
+    ownFactPrs: "Pull request-и",
+    ownFactJobs: "CI-задачі на PR",
+    ownFactAuto: "Автоматичні merge",
+    ownPr: (n) => `PR #${n}`,
+    ownCode: "Фрагмент конфігурації CI",
+    ownWhyTitle: "Чому зеленого CI недостатньо",
+    ownWhy: [
+      "CI був зеленим, а футер обіцяв «без відстеження». Жоден тест не перевіряв, чи текст відповідає коду. Це знайшов ручний перегляд, а #36 і #37 виправили.",
+      "Сканери знаходять відомі шаблони, а не контекст. Gitleaks знайшов три старі збіги в історії, але чи безпечний токен, має оцінити й задокументувати людина.",
+      "Тести доводять лише те, що перевіряють. Тому я переглядаю кожну зміну перед merge, оновлення Dependabot тестуються окремо, і нічого не зливається автоматично.",
+    ],
+    ownFoot: "Репозиторій, CI і всі PR",
     labsTitle: "Лабораторні з безпеки",
     labsIntro: "Роботи з моєї магістратури з Computer Science і власні лаби. Кожна показує один вимірний результат, а код лежить на GitHub.",
     repo: "Репозиторій",
@@ -185,6 +213,20 @@ export const ui = {
     tested: "Tested",
     caseFoot: "Not everything is solved: Argo CD still runs without TLS (--insecure), and that is a follow-up. Other remaining findings are scheduled or skipped with a written reason.",
     caseLink: "Repository and every PR",
+    ownTitle: "Securing my own portfolio",
+    ownIntro: "The same practice as in the Terraform case, applied to this site: automated checks on every pull request, tests with synthetic data and human approval before anything ships.",
+    ownFactPrs: "Pull requests",
+    ownFactJobs: "CI jobs per PR",
+    ownFactAuto: "Automatic merges",
+    ownPr: (n) => `PR #${n}`,
+    ownCode: "Excerpt from the CI configuration",
+    ownWhyTitle: "Why green CI is not enough",
+    ownWhy: [
+      "CI was green while the footer promised \"no tracking\". No test checked whether the text matched the code. A manual review found it, and #36 and #37 fixed it.",
+      "Scanners find known patterns, not context. Gitleaks found three old matches in the history, but whether a token is harmless is for a person to judge and document.",
+      "Tests only prove what they test. So I read every change before merging, Dependabot updates are tested one by one, and nothing is merged automatically.",
+    ],
+    ownFoot: "Repository, CI and every PR",
     labsTitle: "Security labs",
     labsIntro: "Coursework from my MSc in Computer Science and my own labs. Each one shows a measurable result, with the code on GitHub.",
     repo: "Repository",
@@ -543,6 +585,59 @@ export const hardeningLog = [
     },
   },
 ];
+
+/* Real pull requests in tobolovskaya/my-portfolio (this site). */
+export const portfolioRepo = "https://github.com/tobolovskaya/my-portfolio";
+
+export const ownSecurity = [
+  {
+    pr: 30,
+    tools: ["GitHub Actions", "npm audit", "Gitleaks", "Dependabot"],
+    nb: { title: "CI: build, npm audit og gitleaks", text: "Hver pull request bygges og sjekkes for sårbare avhengigheter. Gitleaks skanner hele Git-historikken med en låst og SHA-256-verifisert versjon. Actions er låst til commit-SHA, tokenet er skrivebeskyttet, og Dependabot foreslår oppdateringer hver uke. Tre gamle treff i historikken er dokumentert enkeltvis, ikke skjult med brede unntak." },
+    uk: { title: "CI: збірка, npm audit і gitleaks", text: "Кожен pull request збирається й перевіряється на вразливі залежності. Gitleaks сканує всю історію Git закріпленою версією з перевіркою SHA-256. Actions закріплені за commit-SHA, токен лише для читання, а Dependabot щотижня пропонує оновлення. Три старі збіги в історії задокументовані окремо, а не приховані широкими винятками." },
+    en: { title: "CI: build, npm audit and gitleaks", text: "Every pull request is built and checked for vulnerable dependencies. Gitleaks scans the whole Git history with a pinned, SHA-256-verified release. Actions are pinned to commit SHAs, the token is read-only, and Dependabot proposes updates every week. Three old matches in the history are documented one by one, not hidden behind broad exceptions." },
+  },
+  {
+    pr: 35,
+    tools: ["Playwright", "Chromium", "GitHub Actions"],
+    nb: { title: "Ende-til-ende-tester med Playwright", text: "Siden testes i Chromium i tre skjermbredder og på tre språk: navigasjon, språkbytte, lenker, horisontal scrolling og JavaScript-feil. GitHub-API-et er mocket med syntetiske data, og forespørsler til andre domener blokkeres. Ved innføringen: 41 bestått, 1 hoppet over med vilje." },
+    uk: { title: "End-to-end тести з Playwright", text: "Сайт тестується в Chromium на трьох ширинах екрана й трьома мовами: навігація, перемикання мови, посилання, горизонтальна прокрутка й помилки JavaScript. GitHub API замінено синтетичними даними, а запити до інших доменів блокуються. Під час запровадження: 41 пройдено, 1 навмисно пропущено." },
+    en: { title: "End-to-end tests with Playwright", text: "The site is tested in Chromium at three screen widths and in three languages: navigation, language switch, links, horizontal scrolling and JavaScript errors. The GitHub API is mocked with synthetic data, and requests to other domains are blocked. When introduced: 41 passed, 1 skipped on purpose." },
+  },
+  {
+    pr: 36,
+    tools: ["README", "Vercel Web Analytics"],
+    nb: { title: "Riktig dokumentasjon av besøksstatistikk", text: "README sa «no analytics», men siden bruker Vercel Web Analytics. Nå beskriver README hva som faktisk lastes, og påstandene om personvern viser til Vercels egen dokumentasjon." },
+    uk: { title: "Правдива документація про статистику відвідувань", text: "У README було написано «no analytics», хоча сайт використовує Vercel Web Analytics. Тепер README описує, що насправді завантажується, а твердження про приватність посилаються на документацію Vercel." },
+    en: { title: "Accurate docs on visitor statistics", text: "The README said \"no analytics\", but the site uses Vercel Web Analytics. The README now describes what actually loads, and the privacy claims point to Vercel's own documentation." },
+  },
+  {
+    pr: 37,
+    tools: ["nb · uk · en", "Vercel Web Analytics"],
+    nb: { title: "En ærlig footer på tre språk", text: "Footeren lovet «ingen sporing». Nå står det det som stemmer: strenge sikkerhetsheadere, ingen tredjepartsforespørsler og besøksstatistikk med Vercel Web Analytics." },
+    uk: { title: "Чесний футер трьома мовами", text: "Футер обіцяв «без відстеження». Тепер там написано те, що відповідає дійсності: суворі security headers, без сторонніх запитів і статистика відвідувань через Vercel Web Analytics." },
+    en: { title: "An honest footer in three languages", text: "The footer promised \"no tracking\". It now says what is true: strict security headers, no third-party requests and visitor statistics with Vercel Web Analytics." },
+  },
+];
+
+/* Excerpt from .github/workflows/ci.yml; lines are verbatim, "…" marks skipped lines. */
+export const ownCiExcerpt = {
+  file: ".github/workflows/ci.yml",
+  lines: [
+    "permissions:",
+    "  contents: read",
+    "…",
+    "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+    "        with:",
+    "          persist-credentials: false",
+    "…",
+    "        run: npm ci --ignore-scripts",
+    "…",
+    '          echo "${SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -',
+    "…",
+    "        run: '\"$RUNNER_TEMP/gitleaks\" git --no-banner --redact=100 --exit-code 1 .'",
+  ],
+};
 
 export const labs = [
   {
