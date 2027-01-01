@@ -4,8 +4,9 @@ import hero3d from "./assets/redesign/hero-3d.webp";
 import icOps from "./assets/redesign/it-security-3d.webp";
 import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
+import icAgent from "./assets/redesign/ai-agent-security-3d.webp";
 import logo from "./assets/logo.svg";
-import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt } from "./data.js";
+import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt } from "./data.js";
 
 const STORAGE_KEY = "lang";
 const SR_DIFF = {
@@ -461,6 +462,51 @@ function OwnSecurity({ lang, t }) {
   );
 }
 
+/* secure-youtube-agent as a hands-on AI security project: documented controls and tests. */
+function AgentSecurity({ lang, t }) {
+  return (
+    <section className="night ai-sec" id="ai-security" aria-labelledby="ai-title">
+      <div className="wrap">
+        <div className="night__head">
+          <div className="ai-head">
+            <img src={icAgent} alt="" width="160" height="160" loading="lazy" decoding="async" />
+            <h2 id="ai-title">{t.aiTitle}</h2>
+          </div>
+          <div>
+            <p>{t.aiIntro}</p>
+            <dl className="facts">
+              <div><dt>{t.aiFactTests}</dt><dd>30</dd></div>
+              <div><dt>{t.aiFactSkills}</dt><dd>8</dd></div>
+              <div><dt>{t.aiFactRisks}</dt><dd>7</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <ul className="lab-grid ai-grid">
+          {agentSecurity.map((c) => (
+            <li key={c.key} className="lab-card" data-reveal>
+              <span className="origin origin--own">{c.theme}</span>
+              <h3>{c[lang].title}</h3>
+              <p className="lab-card__text">{c[lang].text}</p>
+              <ul className="chips" aria-label={t.aiTest}>
+                {c.tests.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+
+        <div className="ai-code">
+          <CodeExcerpt file={agentExcerpt.file} lines={agentExcerpt.lines} label={t.aiCode} />
+        </div>
+
+        <p className="night__foot">
+          {t.aiFoot} <Ext href={agentRepo} className="link" t={t}>{t.aiRepo}</Ext>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* Auto-scrolling filmstrip. Pauses on hover and focus, and has a visible pause button. */
 function Filmstrip({ lang, t }) {
   const [paused, setPaused] = useState(false);
@@ -605,6 +651,8 @@ export default function App() {
         </section>
 
         <OwnSecurity lang={lang} t={t} />
+
+        <AgentSecurity lang={lang} t={t} />
 
         <Labs lang={lang} t={t} />
 

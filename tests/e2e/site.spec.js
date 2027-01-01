@@ -224,6 +224,39 @@ test("CI excerpt on the page matches .github/workflows/ci.yml line by line", asy
   }
 });
 
+// AI & Agent Security: expected text per language, copied from src/data.js
+const AI = {
+  nb: { tests: "Tester bestått", foot: "syntetiske data" },
+  uk: { tests: "Тестів пройдено", foot: "синтетичних даних" },
+  en: { tests: "Tests passed", foot: "synthetic data" },
+};
+
+for (const [code, a] of Object.entries(AI)) {
+  test(`AI security section shows the five themes (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#ai-security");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#ai-title")).toHaveText("AI & Agent Security");
+    await expect(sec.locator(".ai-grid > li .origin")).toHaveText([
+      "Prompt Injection", "Least Privilege", "Human-in-the-loop", "Supply Chain Security", "Secure AI Automation",
+    ]);
+    await expect(sec.locator(".facts dt").first()).toHaveText(a.tests);
+    await expect(sec.locator(".facts dd").first()).toHaveText("30");
+    await expect(sec.locator(".night__foot")).toContainText(a.foot);
+    await expect(sec.locator('a[href="https://github.com/tobolovskaya/secure-youtube-agent"]')).toHaveCount(1);
+    // The 3D icon is decorative and loads from this site
+    const icon = sec.locator(".ai-head img");
+    await expect(icon).toHaveAttribute("alt", "");
+    await expect.poll(() => icon.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    await noHorizontalScroll(page);
+  });
+}
+
+test("the three competence cards stay unchanged", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  await expect(page.locator(".tracks > li")).toHaveCount(3);
+});
+
 test("fonts load, including Ukrainian letters", async ({ page }) => {
   await page.goto("/?lang=uk");
   await page.evaluate(() => document.fonts.ready);
