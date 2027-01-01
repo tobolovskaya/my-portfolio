@@ -6,6 +6,7 @@ import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
 import icAgent from "./assets/redesign/ai-agent-security-3d.webp";
 import logo from "./assets/logo.svg";
+import articles from "./generated/articles.json";
 import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, about, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt, videos } from "./data.js";
 
 const STORAGE_KEY = "lang";
@@ -502,7 +503,11 @@ function AgentSecurity({ lang, t }) {
   );
 }
 
-/* Published videos as plain links with local thumbnails: no embedded players, no third-party requests. */
+const DATE_LOCALES = { nb: "nb-NO", uk: "uk-UA", en: "en-GB" };
+const formatDate = (iso, lang) =>
+  new Intl.DateTimeFormat(DATE_LOCALES[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+/* Articles (internal pages) and published videos (plain links) with local thumbnails: no embedded players, no third-party requests. */
 function Media({ lang, t }) {
   return (
     <section className="labs-sec media-sec" id="articles" aria-labelledby="media-title">
@@ -512,10 +517,21 @@ function Media({ lang, t }) {
           <p className="intro">{t.mediaIntro}</p>
         </div>
         <ul className="media-grid">
+          {articles.map((a) => (
+            <li key={a.id} className="lab-card media-card media-card--article" data-reveal>
+              <img src={a.cover} alt="" width="1200" height="675" loading="lazy" decoding="async" />
+              <p className="media-card__kind"><span className="origin origin--own">{t.kinds.article}</span> {a.category[lang]} · <time dateTime={a.published}>{formatDate(a.published, lang)}</time></p>
+              <h3>{a.title[lang]}</h3>
+              <p className="lab-card__text">{a.description[lang]}</p>
+              <div className="lab-card__foot">
+                <a href={a.paths[lang]} className="link">{t.read}</a>
+              </div>
+            </li>
+          ))}
           {videos.map((v) => (
-            <li key={v.id} className="lab-card media-card" data-reveal>
+            <li key={v.id} className="lab-card media-card media-card--video" data-reveal>
               <img src={v.img} alt="" width="640" height="360" loading="lazy" decoding="async" />
-              <span className="origin origin--own">{t.mediaCats[v.cat]}</span>
+              <p className="media-card__kind"><span className="origin origin--own">{t.kinds.video}</span> {t.mediaCats[v.cat]}</p>
               <h3 lang="en">{v.title}</h3>
               <p className="lab-card__text">{v[lang]}</p>
               <div className="lab-card__foot">
@@ -574,6 +590,13 @@ export default function App() {
   const [lang, setLangState] = useState(readLang);
   const t = ui[lang];
   useReveal(lang);
+
+  // Links from article pages (/?lang=uk#articles) arrive before React has drawn the sections,
+  // so the browser cannot jump to the anchor by itself. Scroll there once after the first render.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id && /^[a-z0-9-]+$/.test(id)) document.getElementById(id)?.scrollIntoView();
+  }, []);
 
   const setLang = (code) => {
     setLangState(code);

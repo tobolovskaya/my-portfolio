@@ -72,6 +72,15 @@ const BAD_LINKS = [
   'https://example.org" onmouseover="alert(1)',
   "https://example.org/<x>",
   "relative/path",
+  "https:\\\\evil.example",
+  "https://example.org\\@evil.example",
+  "/\\evil.example",
+  "java\u0000script:alert(1)",
+  "https://exa\u0007mple.org",
+  "https://example.org\u0085",
+  "https://example.org/\u200bpath",
+  "https://example.org/\u202egnp.exe",
+  "\ufeffhttps://example.org",
   "#bad anchor",
   "",
 ];
@@ -85,6 +94,11 @@ test("rejects unsafe links inside Markdown", () => {
   assert.throws(() => parseArticle("# T\n\n[x](javascript:alert(1))\n"), ArticleError);
   assert.throws(() => parseArticle("# T\n\n[x](data:text/html,hi)\n"), ArticleError);
   assert.throws(() => parseArticle("# T\n\n[x](https://example.org bad)\n"), ArticleError);
+  // Backslashes and control characters inside a Markdown link
+  assert.throws(() => parseArticle("# T\n\n[x](https:\\\\evil.example)\n"), ArticleError);
+  assert.throws(() => parseArticle("# T\n\n[x](/\\evil.example)\n"), ArticleError);
+  assert.throws(() => parseArticle("# T\n\n[x](java\u0001script:alert(1))\n"), ArticleError);
+  assert.throws(() => parseArticle("# T\n\n[x](https://example.org/\u200bx)\n"), ArticleError);
 });
 
 test("accepts https, site-relative and anchor links", () => {
@@ -206,4 +220,26 @@ test("index for the home page has paths per language", () => {
   const [entry] = articleIndex(loadArticles(fixtures));
   assert.deepEqual(entry.paths, { nb: articlePath("test-article", "nb"), uk: "/articles/test-article/uk/", en: "/articles/test-article/en/" });
   assert.equal(entry.cover, "/articles/test-article/cover.webp");
+});
+
+/* ---------- production content and headers ---------- */
+
+test("the real articles in content/articles are all valid", () => {
+  const root = fileURLToPath(new URL("../../content/articles", import.meta.url));
+  const articles = loadArticles(root);
+  assert.ok(articles.length >= 1);
+  // Test fixtures never reach production content
+  assert.ok(!articles.some((a) => a.id === "test-article"));
+});
+
+test("vercel.json applies the strict headers to every path, articles included", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+  assert.equal(cfg.headers.length, 1);
+  assert.equal(cfg.headers[0].source, "/(.*)");
+  const h = Object.fromEntries(cfg.headers[0].headers.map((x) => [x.key, x.value]));
+  assert.match(h["Content-Security-Policy"], /default-src 'self'; script-src 'self';/);
+  assert.doesNotMatch(h["Content-Security-Policy"], /unsafe-inline|unsafe-eval|https?:/);
+  for (const key of ["Strict-Transport-Security", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy"]) {
+    assert.ok(h[key], key);
+  }
 });

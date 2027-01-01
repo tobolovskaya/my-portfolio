@@ -293,6 +293,7 @@ code { font-family: var(--code); font-size: 0.9em; }
 .media-grid { list-style: none; margin: clamp(2.5rem, 5vh, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .media-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1rem; }
 .media-card h3 { margin-top: 0.75rem; }
+.media-card__kind { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; color: var(--muted); font-size: 0.88rem; }
 
 /* ---------- about me ---------- */
 .about-edu { margin-top: 0.5rem; color: var(--text); }

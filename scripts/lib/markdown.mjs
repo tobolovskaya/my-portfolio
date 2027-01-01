@@ -17,9 +17,10 @@ const RAW_HTML = /<[a-z!?/]/i;
 /** Returns the URL if it is safe to use in href, otherwise throws. */
 export function safeHref(raw) {
   const url = String(raw);
-  // No whitespace, control characters, quotes, angle brackets or backslashes anywhere:
-  // they are how "java\tscript:" and attribute breakouts are smuggled in.
-  if (!url || /[\s\u0000-\u001f\u007f"'<>`\\]/.test(url)) {
+  // No whitespace, control characters, invisible or direction-changing characters, quotes,
+  // angle brackets or backslashes anywhere: they are how "java\tscript:", "https:\\evil"
+  // and attribute breakouts are smuggled in.
+  if (!url || /[\s\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff"'<>`\\]/.test(url)) {
     throw new ArticleError(`unsafe link: ${JSON.stringify(url)}`);
   }
   if (url.startsWith("#")) {
