@@ -4,9 +4,9 @@ import { links } from "./links.js";
 
 // Expected text per language, copied from src/data.js. All API data is synthetic.
 const LANGS = {
-  nb: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-drift. Sikkerhet. AI.", nav: ["Arbeid", "Lab", "Prosjekter", "Kontakt"], contact: "La oss snakke", heading: "bidrag siste 12 måneder", latest: "Siste endringer" },
-  uk: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-інфраструктура. Безпека. AI.", nav: ["Робота", "Лабораторні", "Проєкти", "Контакти"], contact: "Давайте поговоримо", heading: "внесків за останні 12 місяців", latest: "Останні зміни" },
-  en: { total: /^1,234$/, h1: "IT Operations. Security. AI.", nav: ["Work", "Labs", "Projects", "Contact"], contact: "Let’s talk", heading: "contributions in the last 12 months", latest: "Latest changes" },
+  nb: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-drift. Sikkerhet. AI.", nav: ["Arbeid", "AI-sikkerhet", "Artikler", "Lab", "Prosjekter", "Om meg", "Kontakt"], contact: "La oss snakke", heading: "bidrag siste 12 måneder", latest: "Siste endringer" },
+  uk: { total: /^1[\u00A0\u202F ]234$/, h1: "IT-інфраструктура. Безпека. AI.", nav: ["Робота", "Безпека AI", "Статті", "Лабораторні", "Проєкти", "Про мене", "Контакти"], contact: "Давайте поговоримо", heading: "внесків за останні 12 місяців", latest: "Останні зміни" },
+  en: { total: /^1,234$/, h1: "IT Operations. Security. AI.", nav: ["Work", "AI security", "Articles", "Labs", "Projects", "About", "Contact"], contact: "Let’s talk", heading: "contributions in the last 12 months", latest: "Latest changes" },
 };
 
 for (const [code, t] of Object.entries(LANGS)) {
@@ -38,10 +38,46 @@ test("language switch updates the page and is remembered", async ({ page }) => {
 
 test("navigation links scroll to their sections", async ({ page }) => {
   await page.goto("/?lang=nb");
-  for (const id of ["work", "labs", "projects", "contact"]) {
+  for (const id of ["work", "ai-security", "articles", "labs", "projects", "about", "contact"]) {
     await page.locator(`.top nav a[href="#${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+test("narrow screens: every menu link is reachable with the keyboard and scrolls into view", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test on tablet and desktop, at phone width");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/?lang=uk");
+  const nav = page.locator(".top nav");
+  const navLinks = nav.locator("a");
+  const count = await navLinks.count();
+  expect(count).toBe(7);
+  // The menu is wider than the screen, so it scrolls sideways
+  expect(await nav.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await navLinks.first().focus();
+  for (let i = 0; i < count; i++) {
+    if (i > 0) await page.keyboard.press("Tab");
+    await expect(navLinks.nth(i)).toBeFocused();
+    const inside = await navLinks.nth(i).evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      const n = a.parentElement.getBoundingClientRect();
+      return r.left >= n.left - 1 && r.right <= n.right + 1;
+    });
+    expect(inside, `menu link ${i + 1} is scrolled into view when focused`).toBe(true);
+  }
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#contact$/);
+  await noHorizontalScroll(page);
+});
+
+test("touch screens: every menu link can be tapped", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "touch test on phone and tablet");
+  await page.goto("/?lang=nb");
+  await expect(page.locator(".top nav")).toHaveAttribute("aria-label", "Seksjoner");
+  for (const id of ["work", "ai-security", "articles", "labs", "projects", "about", "contact"]) {
+    await page.locator(`.top nav a[href="#${id}"]`).tap();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
   }
 });
 
@@ -255,6 +291,91 @@ for (const [code, a] of Object.entries(AI)) {
 test("the three competence cards stay unchanged", async ({ page }) => {
   await page.goto("/?lang=nb");
   await expect(page.locator(".tracks > li")).toHaveCount(3);
+});
+
+// Articles & Videos: expected text per language, copied from src/data.js
+const MEDIA = {
+  nb: { title: "Artikler og videoer", watch: "Se på YouTube", channel: "Alle videoer på root@YT" },
+  uk: { title: "Статті та відео", watch: "Дивитися на YouTube", channel: "Усі відео на root@YT" },
+  en: { title: "Articles & Videos", watch: "Watch on YouTube", channel: "All videos on root@YT" },
+};
+const VIDEO_IDS = ["NR2hw9mo1VE", "-PXC3RkynLU", "-sMYmzz3QzI"];
+
+for (const [code, m] of Object.entries(MEDIA)) {
+  test(`videos section links the three published videos (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#articles");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#media-title")).toHaveText(m.title);
+    await expect(sec.locator(".media-card")).toHaveCount(3);
+    for (const id of VIDEO_IDS) {
+      const a = sec.locator(`a[href="https://www.youtube.com/watch?v=${id}"]`);
+      await expect(a).toHaveCount(1);
+      await expect(a).toContainText(m.watch);
+    }
+    await expect(sec.locator(`a[href="${links.youtube}"]`)).toContainText(m.channel);
+    // Thumbnails are local files, never an embedded player
+    await expect(sec.locator("iframe")).toHaveCount(0);
+    for (const img of await sec.locator(".media-card img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      expect(new URL(await img.evaluate((el) => el.currentSrc || el.src)).origin).toBe(new URL(page.url()).origin);
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    }
+    await noHorizontalScroll(page);
+  });
+}
+
+// About me: expected text per language, copied from src/data.js
+const ABOUT = {
+  nb: { title: "Om meg og verktøykasse", edu: "Master i Computer Science", groups: ["Praktisk arbeidserfaring", "Egne prosjekter og laber", "Lærer nå"], note: "SC-200 og CCNA er under forberedelse" },
+  uk: { title: "Про мене та інструменти", edu: "Магістр Computer Science", groups: ["Практичний досвід роботи", "Власні проєкти й лаби", "Вивчаю зараз"], note: "До SC-200 і CCNA я зараз готуюся" },
+  en: { title: "About me & toolbox", edu: "Master’s in Computer Science", groups: ["Hands-on work experience", "Own projects and labs", "Learning now"], note: "I am preparing for SC-200 and CCNA" },
+};
+
+for (const [code, a] of Object.entries(ABOUT)) {
+  test(`about section separates work, projects and learning (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const sec = page.locator("#about");
+    await sec.scrollIntoViewIfNeeded();
+    await expect(page.locator("#about-title")).toHaveText(a.title);
+    await expect(sec.locator(".about-edu")).toContainText(a.edu);
+    await expect(sec.locator(".about-col h3")).toHaveText(a.groups);
+    // SC-200 and CCNA appear only under "learning", never as completed
+    const learning = sec.locator(".about-col--learning");
+    await expect(learning).toContainText("SC-200");
+    await expect(learning).toContainText("CCNA");
+    await expect(learning.locator(".about-note")).toContainText(a.note);
+    for (const col of ["work", "projects"]) {
+      await expect(sec.locator(`.about-col--${col}`)).not.toContainText("SC-200");
+      await expect(sec.locator(`.about-col--${col}`)).not.toContainText("CCNA");
+    }
+    // Language levels as stated by the owner
+    await expect(sec.locator(".about-langs li")).toHaveCount(3);
+    await expect(sec.locator(".about-langs li").first()).toContainText("B2");
+    // Python is shown with documented lab use; Power BI and SQL stay under learning
+    await expect(sec.locator(".about-col--projects")).toContainText("crypto-config-hardening");
+    await expect(learning).toContainText("Power BI");
+    await noHorizontalScroll(page);
+  });
+}
+
+test("navigation follows the order of the sections on the page", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const targets = await page.locator(".top nav a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  const tops = await page.evaluate((ids) => ids.map((id) => document.querySelector(id).getBoundingClientRect().top + window.scrollY), targets);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+});
+
+test("labs show only real projects, no placeholder card", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const labs = page.locator("#labs");
+  await labs.scrollIntoViewIfNeeded();
+  await expect(labs.locator(".lab-card--next")).toHaveCount(0);
+  await expect(labs).not.toContainText("Neste stopp");
+  // Every lab card links to a repository
+  for (const card of await labs.locator(".lab-card").all()) {
+    await expect(card.locator('a[href^="https://github.com/tobolovskaya/"]')).toHaveCount(1);
+  }
 });
 
 test("fonts load, including Ukrainian letters", async ({ page }) => {

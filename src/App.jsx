@@ -6,7 +6,7 @@ import icCloud from "./assets/redesign/cloud-automation-3d.webp";
 import icDev from "./assets/redesign/development-data-3d.webp";
 import icAgent from "./assets/redesign/ai-agent-security-3d.webp";
 import logo from "./assets/logo.svg";
-import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, skills, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt } from "./data.js";
+import { LANGS, links, ui, tracks, hardeningLog, labs, frontEnd, about, portfolioRepo, ownSecurity, ownCiExcerpt, agentRepo, agentSecurity, agentExcerpt, videos } from "./data.js";
 
 const STORAGE_KEY = "lang";
 const SR_DIFF = {
@@ -249,8 +249,8 @@ function Labs({ lang, t }) {
   const count = (a) => (a === "all" ? labs.length : labs.filter((l) => l.area === a).length);
   const shown = labs.filter((l) => match(l.area)).length;
 
-  // Cards in the current filter, the "next stop" card last; 4 per page.
-  const order = [...labs.filter((l) => match(l.area)).map((l) => l.repo), ...(match("net") ? ["next"] : [])];
+  // Cards in the current filter; 4 per page.
+  const order = labs.filter((l) => match(l.area)).map((l) => l.repo);
   const pages = Math.max(1, Math.ceil(order.length / PAGE));
   const onPage = (key) => {
     const i = order.indexOf(key);
@@ -301,11 +301,6 @@ function Labs({ lang, t }) {
               </div>
             </li>
           ))}
-          <li className="lab-card lab-card--next" data-reveal hidden={!onPage("next")}>
-            <span className="origin origin--next">{t.nextStop}</span>
-            <h3>{t.nextTitle}</h3>
-            <p className="lab-card__text">{t.nextText}</p>
-          </li>
         </ul>
 
         {pages > 1 && (
@@ -507,6 +502,36 @@ function AgentSecurity({ lang, t }) {
   );
 }
 
+/* Published videos as plain links with local thumbnails: no embedded players, no third-party requests. */
+function Media({ lang, t }) {
+  return (
+    <section className="labs-sec media-sec" id="articles" aria-labelledby="media-title">
+      <div className="wrap">
+        <div className="labs-head">
+          <h2 id="media-title" className="title">{t.mediaTitle}</h2>
+          <p className="intro">{t.mediaIntro}</p>
+        </div>
+        <ul className="media-grid">
+          {videos.map((v) => (
+            <li key={v.id} className="lab-card media-card" data-reveal>
+              <img src={v.img} alt="" width="640" height="360" loading="lazy" decoding="async" />
+              <span className="origin origin--own">{t.mediaCats[v.cat]}</span>
+              <h3 lang="en">{v.title}</h3>
+              <p className="lab-card__text">{v[lang]}</p>
+              <div className="lab-card__foot">
+                <Ext href={`https://www.youtube.com/watch?v=${v.id}`} className="link" t={t}>{t.watch}</Ext>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="night__foot">
+          <Ext href={links.youtube} className="link" t={t}>{t.mediaChannel}</Ext>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* Auto-scrolling filmstrip. Pauses on hover and focus, and has a visible pause button. */
 function Filmstrip({ lang, t }) {
   const [paused, setPaused] = useState(false);
@@ -573,10 +598,14 @@ export default function App() {
 
       <header className="top">
         <a href="#top" className="mark" aria-label="Yevheniia Tobolovska"><img src={logo} alt="" width="120" height="60" /></a>
-        <nav aria-label="Sections">
+        {/* On narrow screens the menu scrolls sideways; keep the focused link fully visible */}
+        <nav aria-label={t.navLabel} onFocus={(e) => e.target.scrollIntoView?.({ block: "nearest", inline: "nearest" })}>
           <a href="#work">{t.nav.work}</a>
+          <a href="#ai-security">{t.nav.ai}</a>
+          <a href="#articles">{t.nav.articles}</a>
           <a href="#labs">{t.nav.labs}</a>
           <a href="#projects">{t.nav.builds}</a>
+          <a href="#about">{t.nav.about}</a>
           <a href="#contact">{t.nav.contact}</a>
         </nav>
         <LangSwitch lang={lang} setLang={setLang} t={t} />
@@ -654,6 +683,8 @@ export default function App() {
 
         <AgentSecurity lang={lang} t={t} />
 
+        <Media lang={lang} t={t} />
+
         <Labs lang={lang} t={t} />
 
         <section className="strip-sec" id="projects" aria-labelledby="fe-title">
@@ -664,16 +695,41 @@ export default function App() {
           <Filmstrip lang={lang} t={t} />
         </section>
 
-        <section className="tools-sec" id="skills" aria-labelledby="skills-title">
+        <section className="tools-sec" id="about" aria-labelledby="about-title">
           <div className="wrap">
-            <h2 id="skills-title" className="title">{t.toolsTitle}</h2>
-            <div className="runin">
-              {skills[lang].map((s) => (
-                <p key={s.group}>
-                  <strong>{s.group}</strong> {s.items.join(", ")}.
-                </p>
+            <div className="labs-head">
+              <h2 id="about-title" className="title">{t.toolsTitle}</h2>
+              <div>
+                <p className="intro">{t.aboutText}</p>
+                <p className="intro about-edu">{t.aboutEdu}</p>
+              </div>
+            </div>
+            <div className="about-grid">
+              {about.map((g) => (
+                <div key={g.group} className={`about-col about-col--${g.group}`}>
+                  <h3>{t.aboutGroups[g.group]}</h3>
+                  <ul>
+                    {g.items.map((it) => (
+                      <li key={it.area.en}>
+                        <strong>{it.area[lang]}</strong>
+                        <ul className="chips" aria-label={it.area[lang]}>
+                          {it.tools.map((tool) => <li key={tool}>{tool}</li>)}
+                          {it.extra && <li>{it.extra[lang]}</li>}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                  {g.group === "learning" && <p className="about-note">{t.aboutNote}</p>}
+                </div>
               ))}
-              <p><strong>{t.languages}</strong> {t.languageList}</p>
+            </div>
+            <div className="about-langs">
+              <h3>{t.languages}</h3>
+              <ul>
+                {t.languageList.map((l) => (
+                  <li key={l.name}><strong>{l.name}</strong> – {l.level}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

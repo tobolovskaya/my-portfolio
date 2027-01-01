@@ -5,6 +5,9 @@ import travelTrucks from "./assets/projects/TravelTrucks.webp";
 import foodies from "./assets/projects/foodies.webp";
 import energy from "./assets/projects/energy.webp";
 import english from "./assets/projects/English-Website.webp";
+import vDocker from "./assets/videos/docker-security.webp";
+import vInjection from "./assets/videos/prompt-injection.webp";
+import vKql from "./assets/videos/kql-sentinel.webp";
 
 export const LANGS = [
   { code: "nb", label: "NO", name: "Norsk" },
@@ -27,7 +30,8 @@ export const ui = {
     description: "IKT-konsulent i Norge: IT-drift, cybersikkerhet, skyinfrastruktur som kode, DevSecOps og AI-integrasjon. Prosjekter, laber og kode på GitHub.",
     skip: "Hopp til innhold",
     langLabel: "Språk",
-    nav: { work: "Arbeid", labs: "Lab", builds: "Prosjekter", contact: "Kontakt" },
+    navLabel: "Seksjoner",
+    nav: { work: "Arbeid", ai: "AI-sikkerhet", articles: "Artikler", labs: "Lab", builds: "Prosjekter", about: "Om meg", contact: "Kontakt" },
     heroA: "IT-drift. Sikkerhet.",
     heroB: "AI.",
     heroLede: "Jeg jobber med sikker IT-drift, skyinfrastruktur og AI-integrasjon.",
@@ -80,6 +84,11 @@ export const ui = {
     aiCode: "Utdrag fra src/secure_agent/guards.py",
     aiFoot: "Testet bare med syntetiske data. Ingen private kanaldata, innstillinger eller nøkler er publisert.",
     aiRepo: "Repo, tester og trusselmodell",
+    mediaTitle: "Artikler og videoer",
+    mediaIntro: "Korte forklaringer på engelsk på YouTube-kanalen min root@YT, bygget på egne laber og læring. Eksemplene bruker syntetiske data.",
+    watch: "Se på YouTube",
+    mediaChannel: "Alle videoer på root@YT",
+    mediaCats: { devsecops: "DevSecOps", ai: "AI-sikkerhet", soc: "SOC og deteksjon" },
     labsTitle: "Sikkerhetslab",
     labsIntro: "Oppgaver fra mastergraden min i informatikk og egne laber. Hver lab viser ett målbart resultat, og koden ligger på GitHub.",
     repo: "Repo",
@@ -91,18 +100,23 @@ export const ui = {
     pageNext: "Neste",
     pageN: (n) => `Side ${n}`,
     showing: (n, total) => `Viser ${n} av ${total}`,
-    nextStop: "Neste stopp",
-    nextTitle: "Brannmur med OPNsense",
-    nextText: "Neste lab. Under arbeid.",
     feTitle: "Grensesnitt",
     feIntro: "Frontend-prosjekter: koden ligger på GitHub, og demo der den finnes.",
     code: "Kode",
     demo: "Demo",
     pause: "Pause",
     play: "Spill av",
-    toolsTitle: "Verktøykasse",
+    toolsTitle: "Om meg og verktøykasse",
+    aboutText: "Jeg er IKT-konsulent i energisektoren i Norge. Faglig fokuserer jeg på IT-drift, cybersikkerhet, skyinfrastruktur, DevSecOps og AI-integrasjon, og jeg har også erfaring med full stack-utvikling og dataanalyse.",
+    aboutEdu: "Master i Computer Science, godkjent av HK-dir.",
+    aboutGroups: { work: "Praktisk arbeidserfaring", projects: "Egne prosjekter og laber", learning: "Lærer nå" },
+    aboutNote: "SC-200 og CCNA er under forberedelse. Ingen av dem er fullført ennå.",
     languages: "Språk",
-    languageList: "ukrainsk, norsk, engelsk.",
+    languageList: [
+      { name: "Norsk", level: "B2, Norskprøven bestått i desember 2026" },
+      { name: "Ukrainsk", level: "morsmål" },
+      { name: "Engelsk", level: "under videre utvikling" },
+    ],
     contactTitle: "La oss snakke",
     contactText: "Spørsmål om IT-drift, sikkerhet eller frontend? Send meg en melding.",
     foot: "React og Vite på Vercel. Strenge sikkerhetsheadere, ingen tredjepartsforespørsler, besøksstatistikk med Vercel Web Analytics.",
@@ -114,7 +128,8 @@ export const ui = {
     description: "IT-консультантка в Норвегії: IT-експлуатація, кібербезпека, хмарна інфраструктура як код, DevSecOps та інтеграція AI. Проєкти, лаби й код на GitHub.",
     skip: "Перейти до змісту",
     langLabel: "Мова",
-    nav: { work: "Робота", labs: "Лабораторні", builds: "Проєкти", contact: "Контакти" },
+    navLabel: "Розділи",
+    nav: { work: "Робота", ai: "Безпека AI", articles: "Статті", labs: "Лабораторні", builds: "Проєкти", about: "Про мене", contact: "Контакти" },
     heroA: "IT-інфраструктура. Безпека.",
     heroB: "AI.",
     heroLede: "Працюю з безпечною IT-інфраструктурою, хмарними рішеннями та інтеграцією AI.",
@@ -167,6 +182,11 @@ export const ui = {
     aiCode: "Фрагмент src/secure_agent/guards.py",
     aiFoot: "Перевірено лише на синтетичних даних. Жодних приватних даних каналу, налаштувань чи ключів не опубліковано.",
     aiRepo: "Репозиторій, тести й модель загроз",
+    mediaTitle: "Статті та відео",
+    mediaIntro: "Короткі пояснення англійською на моєму YouTube-каналі root@YT, засновані на власних лабах і навчанні. У прикладах використано синтетичні дані.",
+    watch: "Дивитися на YouTube",
+    mediaChannel: "Усі відео на root@YT",
+    mediaCats: { devsecops: "DevSecOps", ai: "Безпека AI", soc: "SOC і детекції" },
     labsTitle: "Лабораторні з безпеки",
     labsIntro: "Роботи з моєї магістратури з Computer Science і власні лаби. Кожна показує один вимірний результат, а код лежить на GitHub.",
     repo: "Репозиторій",
@@ -178,18 +198,23 @@ export const ui = {
     pageNext: "Наступна",
     pageN: (n) => `Сторінка ${n}`,
     showing: (n, total) => `Показано ${n} з ${total}`,
-    nextStop: "Наступна зупинка",
-    nextTitle: "Брандмауер з OPNsense",
-    nextText: "Наступна лаба. У роботі.",
     feTitle: "Інтерфейси",
     feIntro: "Фронтенд-проєкти: код на GitHub, а демо там, де воно є.",
     code: "Код",
     demo: "Демо",
     pause: "Пауза",
     play: "Відтворити",
-    toolsTitle: "Інструменти",
+    toolsTitle: "Про мене та інструменти",
+    aboutText: "Я IT-консультантка в енергетичному секторі Норвегії. Мій професійний фокус — IT-експлуатація, кібербезпека, хмарна інфраструктура, DevSecOps та інтеграція AI, а також маю досвід full stack-розробки й аналізу даних.",
+    aboutEdu: "Магістр Computer Science, диплом визнано HK-dir.",
+    aboutGroups: { work: "Практичний досвід роботи", projects: "Власні проєкти й лаби", learning: "Вивчаю зараз" },
+    aboutNote: "До SC-200 і CCNA я зараз готуюся. Жодну з них ще не складено.",
     languages: "Мови",
-    languageList: "українська, норвезька, англійська.",
+    languageList: [
+      { name: "Норвезька", level: "B2, Norskprøven складено в грудні 2026" },
+      { name: "Українська", level: "рідна" },
+      { name: "Англійська", level: "продовжую вдосконалювати" },
+    ],
     contactTitle: "Давайте поговоримо",
     contactText: "Питання про IT-експлуатацію, безпеку чи фронтенд? Напишіть мені.",
     foot: "React і Vite на Vercel. Суворі security headers, без сторонніх запитів, статистика відвідувань через Vercel Web Analytics.",
@@ -201,7 +226,8 @@ export const ui = {
     description: "IT consultant in Norway: IT operations, cybersecurity, cloud infrastructure as code, DevSecOps and AI integration. Projects, labs and code on GitHub.",
     skip: "Skip to content",
     langLabel: "Language",
-    nav: { work: "Work", labs: "Labs", builds: "Projects", contact: "Contact" },
+    navLabel: "Sections",
+    nav: { work: "Work", ai: "AI security", articles: "Articles", labs: "Labs", builds: "Projects", about: "About", contact: "Contact" },
     heroA: "IT Operations. Security.",
     heroB: "AI.",
     heroLede: "I work with secure IT operations, cloud infrastructure and AI integration.",
@@ -254,6 +280,11 @@ export const ui = {
     aiCode: "Excerpt from src/secure_agent/guards.py",
     aiFoot: "Tested with synthetic data only. No private channel data, settings or keys are published.",
     aiRepo: "Repository, tests and threat model",
+    mediaTitle: "Articles & Videos",
+    mediaIntro: "Short explainers in English on my YouTube channel root@YT, built on my own labs and learning. The examples use synthetic data.",
+    watch: "Watch on YouTube",
+    mediaChannel: "All videos on root@YT",
+    mediaCats: { devsecops: "DevSecOps", ai: "AI security", soc: "SOC & detection" },
     labsTitle: "Security labs",
     labsIntro: "Coursework from my MSc in Computer Science and my own labs. Each one shows a measurable result, with the code on GitHub.",
     repo: "Repository",
@@ -265,18 +296,23 @@ export const ui = {
     pageNext: "Next",
     pageN: (n) => `Page ${n}`,
     showing: (n, total) => `Showing ${n} of ${total}`,
-    nextStop: "Next stop",
-    nextTitle: "Firewall with OPNsense",
-    nextText: "The next lab. In progress.",
     feTitle: "Interfaces",
     feIntro: "Front-end projects: the code is on GitHub, with a demo where there is one.",
     code: "Code",
     demo: "Live demo",
     pause: "Pause",
     play: "Play",
-    toolsTitle: "Toolbox",
+    toolsTitle: "About me & toolbox",
+    aboutText: "I am an IT consultant in the energy sector in Norway. My professional focus is IT operations, cybersecurity, cloud infrastructure, DevSecOps and AI integration, and I also have experience with full-stack development and data analysis.",
+    aboutEdu: "Master’s in Computer Science, recognised by HK-dir.",
+    aboutGroups: { work: "Hands-on work experience", projects: "Own projects and labs", learning: "Learning now" },
+    aboutNote: "I am preparing for SC-200 and CCNA. Neither is completed yet.",
     languages: "Languages",
-    languageList: "Ukrainian, Norwegian, English.",
+    languageList: [
+      { name: "Norwegian", level: "B2, Norskprøven passed in December 2026" },
+      { name: "Ukrainian", level: "native" },
+      { name: "English", level: "still improving" },
+    ],
     contactTitle: "Let’s talk",
     contactText: "Questions about IT operations, security or front-end? Send me a message.",
     foot: "React and Vite on Vercel. Strict security headers, no third-party requests, visitor statistics with Vercel Web Analytics.",
@@ -726,6 +762,37 @@ export const agentExcerpt = {
   ],
 };
 
+/* Published videos on root@YT (@rootYT_no). Titles are the original YouTube titles. */
+export const videos = [
+  {
+    id: "NR2hw9mo1VE",
+    title: "Docker Security: Why AI Code Review Isn't Enough",
+    cat: "devsecops",
+    img: vDocker,
+    nb: "To Dockerfiler, en usikker og en herdet, sjekket med Hadolint, Trivy og Dockle i GitHub Actions. Den første «sikre» versjonen kunne aldri bli healthy. Derfor erstatter ikke en AI-gjennomgang tester og bevis.",
+    uk: "Два Dockerfile, небезпечний і захищений, перевірені Hadolint, Trivy та Dockle в GitHub Actions. Перша «безпечна» версія ніколи не могла стати healthy. Тому AI-рев'ю не замінює тестів і доказів.",
+    en: "Two Dockerfiles, one insecure and one hardened, checked with Hadolint, Trivy and Dockle in GitHub Actions. The first \"secure\" version could never become healthy. That is why an AI review does not replace tests and evidence.",
+  },
+  {
+    id: "-PXC3RkynLU",
+    title: "Can AI Agents Be Hacked? Prompt Injection Explained",
+    cat: "ai",
+    img: vInjection,
+    nb: "Hva prompt injection er, vist med et syntetisk eksempel, fem trusler mot AI-agenter og hvorfor et menneske bør godkjenne viktige handlinger.",
+    uk: "Що таке prompt injection, на синтетичному прикладі, п'ять загроз для AI-агентів і чому важливі дії має схвалювати людина.",
+    en: "What prompt injection is, shown with a synthetic example, five threats to AI agents and why a person should approve important actions.",
+  },
+  {
+    id: "-sMYmzz3QzI",
+    title: "KQL for Beginners | Microsoft Sentinel Explained in 3 Minutes",
+    cat: "soc",
+    img: vKql,
+    nb: "Første KQL-spørring i Microsoft Sentinel steg for steg: mislykkede innlogginger, summarize og sortering, med syntetiske resultater og tre tips for nybegynnere.",
+    uk: "Перший KQL-запит у Microsoft Sentinel крок за кроком: невдалі входи, summarize і сортування, із синтетичними результатами й трьома порадами для початківців.",
+    en: "A first KQL query in Microsoft Sentinel step by step: failed sign-ins, summarize and sorting, with synthetic results and three tips for beginners.",
+  },
+];
+
 export const labs = [
   {
     repo: "https://github.com/tobolovskaya/network-lab",
@@ -849,23 +916,29 @@ export const frontEnd = [
   },
 ];
 
-export const skills = {
-  nb: [
-    { group: "Drift", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "Windows-imaging", "brukerstøtte", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Sky og sikkerhet", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Utvikling", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST API", "Python"] },
-    { group: "Design og data", items: ["Figma", "Adobe", "mobil først-UX", "Power BI"] },
-  ],
-  uk: [
-    { group: "Експлуатація", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "образи Windows", "підтримка користувачів", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Хмара й безпека", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Розробка", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST API", "Python"] },
-    { group: "Дизайн і дані", items: ["Figma", "Adobe", "mobile-first UX", "Power BI"] },
-  ],
-  en: [
-    { group: "Operations", items: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access", "Windows imaging", "user support", "VLAN", "ACL", "Cisco IOS"] },
-    { group: "Cloud & Security", items: ["AWS", "EKS", "IAM / IRSA", "KMS", "Terraform", "Kubernetes", "Helm", "Checkov", "gitleaks", "GitHub Actions", "Jenkins", "Argo CD"] },
-    { group: "Development", items: ["JavaScript", "TypeScript", "React", "React Native", "Expo", "Redux", "WordPress", "REST APIs", "Python"] },
-    { group: "Design & Data", items: ["Figma", "Adobe", "mobile-first UX", "Power BI"] },
-  ],
-};
+/* About me: competence areas grouped by how I use them (work, own projects, learning). */
+export const about = [
+  {
+    group: "work",
+    items: [
+      { area: { nb: "IT Operations", uk: "IT Operations", en: "IT Operations" }, tools: ["Microsoft 365", "Entra ID", "Intune", "Autopilot", "Conditional Access"], extra: { nb: "Windows-imaging og brukerstøtte", uk: "образи Windows і підтримка користувачів", en: "Windows imaging and user support" } },
+    ],
+  },
+  {
+    group: "projects",
+    items: [
+      { area: { nb: "Cloud & DevSecOps", uk: "Cloud & DevSecOps", en: "Cloud & DevSecOps" }, tools: ["AWS", "Terraform", "Kubernetes", "Docker", "GitHub Actions", "Checkov", "gitleaks"] },
+      { area: { nb: "AI & Agent Security", uk: "AI & Agent Security", en: "AI & Agent Security" }, tools: ["Prompt injection", "Least privilege", "Human-in-the-loop", "Supply chain"] },
+      { area: { nb: "Full Stack Development", uk: "Full Stack Development", en: "Full Stack Development" }, tools: ["React", "React Native", "Expo", "TypeScript"], extra: { nb: "API-integrasjoner", uk: "інтеграції API", en: "API integrations" } },
+      { area: { nb: "Python i laber", uk: "Python у лабах", en: "Python in labs" }, tools: ["Python", "pytest"], extra: { nb: "secure-youtube-agent, crypto-config-hardening", uk: "secure-youtube-agent, crypto-config-hardening", en: "secure-youtube-agent, crypto-config-hardening" } },
+    ],
+  },
+  {
+    group: "learning",
+    items: [
+      { area: { nb: "Cybersecurity · SC-200", uk: "Cybersecurity · SC-200", en: "Cybersecurity · SC-200" }, tools: ["Microsoft Sentinel", "Defender XDR", "KQL"] },
+      { area: { nb: "Nettverk · CCNA", uk: "Мережі · CCNA", en: "Networking · CCNA" }, tools: ["Cisco IOS", "VLAN", "ACL"] },
+      { area: { nb: "Data & Analytics", uk: "Data & Analytics", en: "Data & Analytics" }, tools: ["Power BI", "Python", "SQL"] },
+    ],
+  },
+];
