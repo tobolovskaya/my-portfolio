@@ -382,7 +382,10 @@ function DiffViewer({ lang, t }) {
           ))}
         </pre>
         <div className="viewer__why">
-          <p><strong>{t.why}:</strong> {c.why[lang]}</p>
+          <div className="viewer__notes">
+            <p><strong>{t.why}:</strong> {c.why[lang]}</p>
+            {c.tested && <p><strong>{t.tested}:</strong> {c.tested[lang]}</p>}
+          </div>
           <span className="tag">{c.tag}</span>
         </div>
       </div>
