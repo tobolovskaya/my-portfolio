@@ -382,7 +382,10 @@ function DiffViewer({ lang, t }) {
           ))}
         </pre>
         <div className="viewer__why">
-          <p><strong>{t.why}:</strong> {c.why[lang]}</p>
+          <div className="viewer__notes">
+            <p><strong>{t.why}:</strong> {c.why[lang]}</p>
+            {c.tested && <p><strong>{t.tested}:</strong> {c.tested[lang]}</p>}
+          </div>
           <span className="tag">{c.tag}</span>
         </div>
       </div>
@@ -482,6 +485,8 @@ export default function App() {
                 <p className="hero__links">
                   <Ext href={links.github} className="link" t={t}>GitHub</Ext>
                   <Ext href={links.linkedin} className="link" t={t}>LinkedIn</Ext>
+                  <Ext href={links.youtube} className="link" t={t}>YouTube</Ext>
+                  <Ext href={links.x} className="link" t={t}>X</Ext>
                 </p>
               </div>
               <div className="hero__visual">
@@ -562,6 +567,8 @@ export default function App() {
             <div className="hero__cta">
               <Ext href={links.linkedin} className="btn btn--primary" t={t}>LinkedIn</Ext>
               <Ext href={links.github} className="btn btn--line" t={t}>GitHub</Ext>
+              <Ext href={links.youtube} className="btn btn--line" t={t}>YouTube</Ext>
+              <Ext href={links.x} className="btn btn--line" t={t}>X</Ext>
             </div>
           </div>
         </section>

@@ -265,6 +265,7 @@ code { font-family: var(--code); font-size: 0.9em; }
 .viewer__why { display: flex; gap: 1rem 2rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; padding: 1rem 1.5rem 0; }
 .viewer__why p { color: var(--muted); max-width: 40rem; }
 .viewer__why strong { color: var(--text); font-weight: 650; }
+.viewer__notes { display: grid; gap: 0.5rem; }
 .tag {
   font-size: 0.78rem; font-weight: 500; white-space: nowrap; color: var(--muted);
   padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--raised);

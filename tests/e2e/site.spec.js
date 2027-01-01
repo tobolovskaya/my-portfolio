@@ -70,12 +70,60 @@ test("external links open safely in a new tab", async ({ page }) => {
   }
 });
 
-test("contact section links to LinkedIn and GitHub", async ({ page }) => {
+test("contact section links to LinkedIn, GitHub, YouTube and X", async ({ page }) => {
   await page.goto("/?lang=nb");
   const contact = page.locator("#contact");
   await contact.scrollIntoViewIfNeeded();
-  await expect(contact.locator(`a[href="${links.linkedin}"]`)).toBeVisible();
-  await expect(contact.locator(`a[href="${links.github}"]`)).toBeVisible();
+  for (const href of [links.linkedin, links.github, links.youtube, links.x]) {
+    await expect(contact.locator(`a[href="${href}"]`), href).toBeVisible();
+  }
+});
+
+test("hero links to GitHub, LinkedIn, YouTube and X", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const hero = page.locator(".hero__links");
+  for (const href of [links.github, links.linkedin, links.youtube, links.x]) {
+    await expect(hero.locator(`a[href="${href}"]`), href).toBeVisible();
+  }
+});
+
+// Titles per language, copied from src/data.js
+const TITLES = {
+  nb: "Yevheniia Tobolovska | IT-drift, cybersikkerhet og AI",
+  uk: "Євгенія Тоболовська | IT-експлуатація, кібербезпека та AI",
+  en: "Yevheniia Tobolovska | IT Operations, Cybersecurity & AI",
+};
+
+for (const [code, title] of Object.entries(TITLES)) {
+  test(`page title and description follow the language (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    await expect(page).toHaveTitle(title);
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description.length).toBeGreaterThan(80);
+    expect(description.length).toBeLessThan(170);
+  });
+}
+
+test("static head has canonical, Open Graph and Twitter metadata with absolute URLs", async ({ page }) => {
+  // Social crawlers read the HTML as served, without running JavaScript
+  const res = await page.request.get("/");
+  const html = await res.text();
+  expect(html).toContain('<link rel="canonical" href="https://tobolovska.no/" />');
+  expect(html).toContain('<meta property="og:url" content="https://tobolovska.no/" />');
+  expect(html).toContain('<meta property="og:image" content="https://tobolovska.no/og-image.jpg" />');
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+  expect(html).toContain('<meta name="twitter:image" content="https://tobolovska.no/og-image.jpg" />');
+  expect(html).toContain(`<title>${TITLES.nb}</title>`);
+});
+
+test("share image, robots.txt and sitemap are served", async ({ page }) => {
+  const img = await page.request.get("/og-image.jpg");
+  expect(img.ok()).toBe(true);
+  expect(img.headers()["content-type"]).toContain("image/jpeg");
+  const robots = await (await page.request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap: https://tobolovska.no/sitemap.xml");
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://tobolovska.no/</loc>");
 });
 
 test.describe("GitHub panel", () => {
@@ -99,8 +147,45 @@ test.describe("GitHub panel", () => {
       await page.goto("/?lang=nb");
       await expect(page.locator("#latest-title")).toHaveText(LANGS.nb.latest);
       await expect(page.locator(".gh ol li")).toHaveCount(3);
+      // Newest change first
+      await expect(page.locator(".gh ol li").first()).toContainText("#32");
     });
   });
+});
+
+// AWS case: expected text per language, copied from src/data.js
+const CASE = {
+  nb: { title: "seksten pull requests", mocked: "mockede providere", tls: "uten TLS (--insecure)", tested: "Testet:" },
+  uk: { title: "шістнадцять pull request-ів", mocked: "mock-провайдерами", tls: "без TLS (--insecure)", tested: "Перевірено:" },
+  en: { title: "sixteen pull requests", mocked: "mocked providers", tls: "without TLS (--insecure)", tested: "Tested:" },
+};
+
+for (const [code, c] of Object.entries(CASE)) {
+  test(`AWS case lists 16 pull requests and states its limits (${code})`, async ({ page }) => {
+    await page.goto(`/?lang=${code}`);
+    const work = page.locator("#work");
+    await work.scrollIntoViewIfNeeded();
+    await expect(page.locator("#work-title")).toContainText(c.title);
+    await expect(work.locator(".night__head")).toContainText(c.mocked);
+    await expect(work.locator(".night__foot")).toContainText(c.tls);
+    await expect(work.locator('[role="tab"]')).toHaveCount(16);
+    await expect(work.locator(".facts dd").nth(1)).toHaveText("16");
+    for (const pr of [31, 32]) {
+      await work.locator(`#tab-${pr}`).click();
+      await expect(work.locator(`#tab-${pr}`)).toHaveAttribute("aria-selected", "true");
+      await expect(work.locator(".viewer__commit")).toContainText("security(");
+      await expect(work.locator(".viewer__notes")).toContainText(c.tested);
+      await expect(work.locator(".diff__line--add").first()).toBeVisible();
+    }
+    await noHorizontalScroll(page);
+  });
+}
+
+test("older changes without a test note show only the reason", async ({ page }) => {
+  await page.goto("/?lang=nb");
+  const work = page.locator("#work");
+  await work.locator("#tab-10").click();
+  await expect(work.locator(".viewer__notes p")).toHaveCount(1);
 });
 
 test("fonts load, including Ukrainian letters", async ({ page }) => {
