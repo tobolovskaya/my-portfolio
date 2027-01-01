@@ -11,7 +11,7 @@ One page, in this order (menu links in brackets):
 3. AWS case: 16 pull requests with real diffs, risk, fix and how each was tested (Work, `#work`)
 4. Securing my own portfolio: PR #30, #35, #36, #37, a verbatim CI excerpt and why green CI is not enough (`#own-security`)
 5. AI & Agent Security: secure-youtube-agent, five themes tied to controls and tests (AI security, `#ai-security`)
-6. Articles & Videos: three root@YT videos as plain links with local thumbnails (Articles, `#articles`)
+6. Articles & Videos: article cards (internal pages) first, then three root@YT videos as plain links with local thumbnails (Articles, `#articles`)
 7. Security labs (Labs, `#labs`)
 8. Front-end projects (Projects, `#projects`)
 9. GitHub activity
@@ -19,6 +19,8 @@ One page, in this order (menu links in brackets):
 11. Contact (`#contact`)
 
 Below 1120 px the menu moves to its own row and scrolls sideways; a focused link is scrolled fully into view.
+
+Each article also has its own static page per language: `/articles/<id>/` (Norwegian), `/articles/<id>/uk/` and `/articles/<id>/en/`. See [Articles](#articles) below.
 
 ## Stack
 
@@ -50,7 +52,7 @@ The GitHub activity card is the one exception on the server side: `api/contribut
 
 ## SEO and sharing
 
-`index.html` holds the title, description, canonical URL, Open Graph and Twitter card in Norwegian. Social networks read this static HTML without running JavaScript, so the language switch changes only the live page (title and description per language), not the preview. The share image is `public/og-image.jpg` (1200×630 JPEG), referenced by its absolute URL `https://tobolovska.no/og-image.jpg`. `public/robots.txt` and `public/sitemap.xml` list the single URL, and a `<noscript>` block gives a short text version.
+`index.html` holds the title, description, canonical URL, Open Graph and Twitter card in Norwegian. Social networks read this static HTML without running JavaScript, so the language switch changes only the live page (title and description per language), not the preview. The share image is `public/og-image.jpg` (1200×630 JPEG), referenced by its absolute URL `https://tobolovska.no/og-image.jpg`. `public/robots.txt` points to `sitemap.xml`, which the build generates with the home page and every article URL (with `lastmod` from the article's `updated` date and hreflang alternates), and a `<noscript>` block gives a short text version. Each article page has its own title, description, canonical, hreflang and share image.
 
 ## Checks
 
@@ -62,9 +64,11 @@ CI (`.github/workflows/ci.yml`) runs on every pull request, with actions pinned 
 | e2e (Chromium) | the Playwright tests in `tests/e2e` |
 | gitleaks (full history) | secrets in the whole Git history, pinned and SHA-256-verified gitleaks, redacted output |
 
-The end-to-end tests use synthetic data only: `/api/contributions` and the analytics script are mocked, and requests to other domains are blocked. They cover the three languages, navigation with mouse, keyboard and touch, links, horizontal scrolling, JavaScript errors, fonts, SEO metadata and that the CI excerpt on the page matches `ci.yml`.
+Before every build, `npm run build` runs the article unit tests (`node --test`, no dependencies): unsafe Markdown, links and metadata, canonical and hreflang, sitemap, and that `vercel.json` still applies the strict headers to every path.
 
-Last local run (Node 26, 1 January 2027): build OK, `npm audit` 0 vulnerabilities, gitleaks no leaks, Playwright 123 passed and 3 skipped on purpose (keyboard tests do not run on the phone profile, the touch test does not run on desktop).
+The end-to-end tests use synthetic data only: `/api/contributions` and the analytics script are mocked, and requests to other domains are blocked. They cover the three languages, navigation with mouse, keyboard and touch, links, horizontal scrolling, JavaScript errors, fonts, SEO metadata, that the CI excerpt on the page matches `ci.yml`, and every article page: direct URLs and reload, canonical, hreflang, share metadata and the language switch.
+
+Last local run (Node 26, 1 January 2027): build OK, article unit tests 62 passed, `npm audit` 0 vulnerabilities, gitleaks no leaks, Playwright 168 passed and 3 skipped on purpose (keyboard tests do not run on the phone profile, the touch test does not run on desktop).
 
 ## Run locally
 
@@ -76,6 +80,30 @@ npm run test:e2e # Playwright; first run: npx playwright install chromium
 ```
 
 `npm run dev` does not run the `/api` function. Instead, `vite.config.js` forwards `/api` to the live site, so the activity card shows the same public numbers as tobolovska.no and no token is needed locally. The end-to-end tests (`npm run test:e2e`) mock `/api` with synthetic data.
+
+## Articles
+
+Articles are plain files in the repository: no CMS, no database. `scripts/build-articles.mjs` turns them into static pages before `vite build`, with the same header, menu, language switch and styles as the home page. The format is described in [`content/README.md`](content/README.md).
+
+### Add a new article
+
+1. Create a folder `content/articles/<id>/`. The id is the URL, in lower case with hyphens, for example `why-ai-agents-need-boundaries`.
+2. Add `nb.md`, `uk.md` and `en.md`. Line 1 is `# Title`, then an optional `*Subtitle*` line, then the text. Use `##`/`###` headings, paragraphs, `-` lists, bold, italic, `code` and `[text](https://…)` links. End with a list of sources.
+3. Add `cover.webp` (1200 × 675, shown on the page) and `og.jpg` (share image for LinkedIn and X).
+4. Add `meta.json`: copy it from an existing article and change `id`, `published`, `updated`, `category`, `description` (50–170 characters per language) and `coverAlt`.
+5. Run `npm run build`. The build stops with a clear message if the text contains HTML or an unsafe link, or if `meta.json` is incomplete.
+6. Run `npm run preview` and open `/articles/<id>/`, `/uk/` and `/en/`. Run `npm run test:e2e` if you changed code or tests.
+
+### Publish
+
+- Open a pull request. CI builds the site, runs all tests and gitleaks; merge when everything is green.
+- Vercel deploys `main`. The article card appears first under Articles & Videos, and `sitemap.xml` lists the three URLs.
+- Share the article URL in the post, with the LinkedIn (4:5, Norwegian) or X (16:9, English) graphic attached to the post itself.
+
+### Update an article
+
+- Edit the Markdown and set `updated` in `meta.json` to the date of the change. `updated` is the `lastmod` in the sitemap and is shown on the page; `published` never changes.
+- Numbers in an article come from dated CI runs. Keep the link to the run next to each number, and update the text rather than the date when a number changes.
 
 ## Content
 
